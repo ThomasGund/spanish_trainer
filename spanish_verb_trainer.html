@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spanish Verb Trainer (Present Tense)</title>
+  <style>
+    :root {
+      --bg: #1c1f24;
+      --card: #242830;
+      --card-2: #2b303a;
+      --border: #3a414e;
+      --fg: #eef1f5;
+      --muted: #b5becb;
+      --accent: #56ccf2;
+      --a1: #5fe082;
+      --a2: #f7c948;
+      --b1: #e082f5;
+      --b2: #ff8aaf;
+      --review: #ffb84d;
+      --ok: #5fe082;
+      --warn: #f7c948;
+      --err: #ff7070;
+      --btn: #343a44;
+      --btn-hover: #404854;
+    }
+
+    body.light {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --card-2: #f0f3f7;
+      --border: #d4dbe4;
+      --fg: #181c22;
+      --muted: #4b5563;
+      --accent: #006ea0;
+      --a1: #008737;
+      --a2: #af7300;
+      --b1: #91009b;
+      --b2: #b4195f;
+      --review: #be5f00;
+      --ok: #008737;
+      --warn: #af6900;
+      --err: #be1414;
+      --btn: #e8edf3;
+      --btn-hover: #dce3ec;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      overflow-anchor: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 12px 12px 32px;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      display: flex;
+      justify-content: center;
+      min-height: 100dvh;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: max-width 0.2s ease;
+    }
+
+    .app-shell.phone-preview {
+      max-width: 390px;
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 12px;
+      background: var(--bg);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+
+    .card-title {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .app-heading {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    button, select, input[type="text"] {
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--fg);
+      background: var(--btn);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    button {
+      padding: 8px 12px;
+      min-height: 40px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    button:hover {
+      background: var(--btn-hover);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #0b1117;
+      border-color: transparent;
+      min-height: 40px;
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    select {
+      padding: 5px 10px;
+      min-height: 36px;
+      background: var(--card-2);
+    }
+
+    .verb-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .verb-word {
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.02em;
+      line-height: 1.15;
+    }
+
+    .badge {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .badge.A1 { color: var(--a1); }
+    .badge.A2 { color: var(--a2); }
+    .badge.B1 { color: var(--b1); }
+    .badge.B2 { color: var(--b2); }
+    .review-tag {
+      color: var(--review);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .meaning-row {
+      display: grid;
+      grid-template-columns: 64px 1fr 56px 1fr;
+      gap: 2px 8px;
+      font-size: 0.9rem;
+      line-height: 1.25;
+    }
+    @media (max-width: 560px) {
+      .meaning-row {
+        grid-template-columns: 64px 1fr;
+      }
+    }
+
+    .meaning-key {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .cat-dropdown-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cat-dropdown-row select {
+      flex: 1;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .info-btn {
+      min-height: 36px;
+      width: 36px;
+      padding: 0;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .rule-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--card-2);
+      border-left: 3px solid var(--accent);
+      font-size: 0.88rem;
+      color: var(--muted);
+      display: none;
+    }
+
+    .rule-box.visible {
+      display: block;
+    }
+
+    .prompt-text {
+      font-weight: 700;
+      margin-bottom: 5px;
+      font-size: 0.93rem;
+      line-height: 1.25;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 6px 10px;
+      min-height: 36px;
+      background: var(--card-2);
+      font-size: 0.96rem;
+    }
+
+    .feedback-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-height: 44px;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .fb-ok { color: var(--ok); }
+    .fb-warn { color: var(--warn); }
+    .fb-err { color: var(--err); }
+    .fb-neutral { color: var(--muted); }
+
+    .conj-table {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px 14px;
+      font-size: 0.94rem;
+    }
+
+    .conj-placeholder {
+      color: var(--muted);
+    }
+
+    .conj-highlight {
+      color: var(--ok);
+      font-weight: 700;
+    }
+
+    .score-line {
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .data-note {
+      font-size: 0.82rem;
+      color: var(--warn);
+      margin-top: 6px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="appShell" class="app-shell">
+    <div class="card">
+      <div class="top-bar">
+        <h1 class="app-heading">Spanish Verb Trainer (Present Tense)</h1>
+        <div class="toolbar-actions">
+          <button id="themeBtn" type="button">Theme: Dark</button>
+          <label title="Load spanish_verbs.json" style="display:inline-flex;align-items:center;justify-content:center;padding:0 12px;min-height:40px;border-radius:8px;cursor:pointer;background:var(--btn);border:1px solid var(--border);font-size:0.88rem;font-weight:600;">
+            Load JSON
+            <input id="jsonFileInput" type="file" accept=".json" style="display:none;" />
+          </label>
+        </div>
+      </div>
+      <div id="dataNote" class="data-note hidden">
+        Using 2 sample verbs because direct file access to spanish_verbs.json was blocked. Tap "Load JSON" above to load all 179 verbs.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Practice Settings</span></div>
+      <div class="settings-grid">
+        <div class="field">
+          <label for="levelSelect">Level</label>
+          <select id="levelSelect">
+            <option value="ALL">ALL</option>
+            <option value="A">A (A1 + A2)</option>
+            <option value="B">B (B1 + B2)</option>
+            <option value="AB1">Up to B1 (A1 + A2 + B1)</option>
+            <option value="A1">A1</option>
+            <option value="A2">A2</option>
+            <option value="B1">B1</option>
+            <option value="B2">B2</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="reflexiveSelect">Reflexive</label>
+          <select id="reflexiveSelect">
+            <option value="ALL">Both</option>
+            <option value="NON_REFLEXIVE">Non-Reflexive</option>
+            <option value="REFLEXIVE">Reflexive Only</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="verbTypeSelect">Verb Type</label>
+          <select id="verbTypeSelect">
+            <option value="BOTH">Both</option>
+            <option value="REGULAR">Regular Only</option>
+            <option value="IRREGULAR">Irregular Only</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="modeSelect">Mode</label>
+          <select id="modeSelect">
+            <option value="BOTH">Both (Pattern + Conjugation)</option>
+            <option value="CAT">Pattern Only</option>
+            <option value="CONJ">Conjugation Only</option>
+            <option value="SHOW">Show Answers (Study / Partner)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="catModeSelect">Categories</label>
+          <select id="catModeSelect">
+            <option value="COMPACT">Compact (5 Groups)</option>
+            <option value="EXTENSIVE">Extensive (All Sub-rules)</option>
+          </select>
+        </div>
+        <div class="field" style="justify-content: flex-end;">
+          <label>&nbsp;</label>
+          <button id="resetBtn" type="button">Reset Session</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Current Verb</span></div>
+      <div class="verb-header">
+        <span id="verbWord" class="verb-word">VERB</span>
+        <span id="levelBadge" class="badge A1">[A1]</span>
+        <span id="reviewTag" class="review-tag hidden">[Review]</span>
+      </div>
+      <div class="meaning-row">
+        <span class="meaning-key">English:</span>
+        <span id="meaningEn"></span>
+        <span class="meaning-key">Norsk:</span>
+        <span id="meaningNo"></span>
+      </div>
+    </div>
+
+    <div id="catCard" class="card">
+      <div class="card-title"><span>1) Conjugation Pattern</span></div>
+      <div class="cat-dropdown-row">
+        <select id="catSelect" aria-label="Conjugation Pattern"></select>
+        <button id="catInfoBtn" type="button" class="info-btn" title="Toggle rule description">?</button>
+      </div>
+      <div id="ruleBox" class="rule-box"></div>
+    </div>
+
+    <div id="conjCard" class="card">
+      <div class="card-title"><span id="conjBoxTitle">2) Present-Tense Conjugation</span></div>
+      <div id="personPrompt" class="prompt-text">Conjugate for:</div>
+      <input id="conjInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Type present-tense form..." />
+    </div>
+
+    <button id="submitBtn" class="primary" type="button">Check Answer</button>
+
+    <div class="card">
+      <div id="feedbackLines" class="feedback-lines">
+        <div id="fbLine1" class="fb-neutral">• Answer the prompt(s) above and tap Check Answer.</div>
+        <div id="fbLine2" class="fb-neutral">&nbsp;</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Full Present-Tense Conjugation</span></div>
+      <div id="conjTable" class="conj-table"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Session Progress</span></div>
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+        <div id="scoreLine" class="score-line">Score: 0/0 (0%)</div>
+        <button id="resetScoreBtn" type="button" style="white-space: nowrap;">Reset Score</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CATEGORY_MAP = {
+      "Completely Irregular": "Completely Irregular",
+      "Hybrid (Irregular Yo + e -> i)": "Hybrid (Irregular Yo + Stem Change)",
+      "Hybrid (Irregular Yo + e -> ie)": "Hybrid (Irregular Yo + Stem Change)",
+      "Hybrid (Irregular Yo + i -> y)": "Hybrid (Irregular Yo + Stem Change)",
+      "Irregular Yo (-go)": "Irregular Yo",
+      "Irregular Yo (-igo)": "Irregular Yo",
+      "Irregular Yo (-zco)": "Irregular Yo",
+      "Irregular Yo (doy)": "Irregular Yo",
+      "Irregular Yo (sé)": "Irregular Yo",
+      "Irregular Yo (veo)": "Irregular Yo",
+      "Spelling-Change (-ger -> -jo)": "Spelling-Change (Orthographic)",
+      "Spelling-Change (-gir -> -jo)": "Spelling-Change (Orthographic)",
+      "Regular (-ar)": "Regular",
+      "Regular (-er)": "Regular",
+      "Regular (-ir)": "Regular",
+      "Spelling-Change (-cer -> -zo)": "Spelling-Change (Orthographic)",
+      "Spelling-Change (-guir -> -go)": "Spelling-Change (Orthographic)",
+      "Spelling-Change (accent í/ú)": "Spelling-Change (Orthographic)",
+      "Spelling-Change (-uir -> add y)": "Spelling-Change (Orthographic)",
+      "Stem-Changing (e -> i)": "Stem-Changing (Boot)",
+      "Stem-Changing (e -> i) + Accent rules": "Stem-Changing (Boot)",
+      "Stem-Changing (e -> i) + Spelling-Change": "Stem-Changing (Boot)",
+      "Stem-Changing (e -> ie)": "Stem-Changing (Boot)",
+      "Stem-Changing (i -> ie)": "Stem-Changing (Boot)",
+      "Stem-Changing (o -> ue)": "Stem-Changing (Boot)",
+      "Stem-Changing (u -> ue)": "Stem-Changing (Boot)"
+    };
+
+    const CATEGORY_DESCRIPTIONS = {
+      "Completely Irregular": "Does not follow standard stem or ending patterns; multiple forms change unpredictably (e.g., ser -> soy/eres/es, ir -> voy/vas/va).",
+      "Hybrid (Irregular Yo + Stem Change)": "Combines a special 'yo' form with a stem vowel change in tú, él/ella, and ellos (e.g., tener -> tengo / tienes, decir -> digo / dices).",
+      "Irregular Yo": "Only the 1st-person singular ('yo') form is irregular (such as -go, -zco, -igo, doy, sé, veo); other forms follow regular endings.",
+      "Spelling-Change (Orthographic)": "Letters change in spelling to preserve the consonant sound (e.g., coger -> cojo, dirigir -> dirijo, construir -> construyo).",
+      "Stem-Changing (Boot)": "The stressed stem vowel changes (e->ie, i->ie, o->ue, e->i, u->ue) inside the 'boot' (yo, tú, él/ella, ellos), while nosotros/vosotros keep the regular stem.",
+      "Hybrid (Irregular Yo + e -> i)": "Irregular 'yo' form plus an e -> i stem change in tú, él/ella, and ellos (e.g., decir -> digo, dices).",
+      "Hybrid (Irregular Yo + e -> ie)": "Irregular 'yo' form plus an e -> ie stem change in tú, él/ella, and ellos (e.g., tener -> tengo, tienes).",
+      "Hybrid (Irregular Yo + i -> y)": "Irregular 'yo' form plus i -> y between vowels in tú, él/ella, and ellos (e.g., oír -> oigo, oyes).",
+      "Irregular Yo (-go)": "Adds 'g' before -o in the 'yo' form only (e.g., hacer -> hago, poner -> pongo, salir -> salgo).",
+      "Irregular Yo (-igo)": "Adds 'ig' before -o in the 'yo' form only (e.g., traer -> traigo, caer -> caigo).",
+      "Irregular Yo (-zco)": "Verbs ending in -cer or -cir (after a vowel) change c -> zc in 'yo' only (e.g., conocer -> conozco).",
+      "Irregular Yo (doy)": "Unique '-oy' ending in 'yo' only (dar -> doy); other forms are regular.",
+      "Irregular Yo (sé)": "Unique 'yo' form with an accent mark (saber -> sé); other forms are regular.",
+      "Irregular Yo (veo)": "Retains the 'e' in 'yo' (ver -> veo); other present forms are regular.",
+      "Spelling-Change (-ger -> -jo)": "Changes g -> j before -o in 'yo' to keep the soft sound (e.g., coger -> cojo).",
+      "Spelling-Change (-gir -> -jo)": "Changes g -> j before -o in 'yo' to keep the soft sound (e.g., dirigir -> dirijo).",
+      "Regular": "Follows standard present-tense -ar, -er, or -ir endings with no stem or spelling change.",
+      "Regular (-ar)": "Follows standard regular -ar present endings (-o, -as, -a, -amos, -áis, -an).",
+      "Regular (-er)": "Follows standard regular -er present endings (-o, -es, -e, -emos, -éis, -en).",
+      "Regular (-ir)": "Follows standard regular -ir present endings (-o, -es, -e, -imos, -ís, -en).",
+      "Spelling-Change (-cer -> -zo)": "Changes c -> z before -o in 'yo' after a consonant (e.g., vencer -> venzo).",
+      "Spelling-Change (-guir -> -go)": "Drops 'u' before -o in 'yo' to keep the hard 'g' sound (e.g., distinguir -> distingo).",
+      "Spelling-Change (accent í/ú)": "Adds a written accent mark on stressed 'í' or 'ú' in yo, tú, él/ella, and ellos (e.g., enviar -> envío, continuar -> continúo).",
+      "Spelling-Change (-uir -> add y)": "Inserts 'y' before endings in yo, tú, él/ella, and ellos (e.g., construir -> construyo).",
+      "Stem-Changing (e -> i)": "Stem vowel 'e' changes to 'i' in yo, tú, él/ella, and ellos (e.g., pedir -> pido, pides).",
+      "Stem-Changing (e -> i) + Accent rules": "Stem vowel 'e' changes to 'i' plus accent marks on stressed 'í' (e.g., reír -> río).",
+      "Stem-Changing (e -> i) + Spelling-Change": "Stem vowel 'e' changes to 'i' plus a consonant spelling adjustment in 'yo' (e.g., seguir -> sigo).",
+      "Stem-Changing (e -> ie)": "Stem vowel 'e' changes to 'ie' in yo, tú, él/ella, and ellos (e.g., querer -> quiero).",
+      "Stem-Changing (i -> ie)": "Stem vowel 'i' changes to 'ie' in yo, tú, él/ella, and ellos (e.g., adquirir -> adquiero).",
+      "Stem-Changing (o -> ue)": "Stem vowel 'o' changes to 'ue' in yo, tú, él/ella, and ellos (e.g., poder -> puedo).",
+      "Stem-Changing (u -> ue)": "Stem vowel 'u' changes to 'ue' in yo, tú, él/ella, and ellos (e.g., jugar -> juego)."
+    };
+
+    const FALLBACK_VERBS = [{"infinitive":"ser","level":"A1","meaning_en":"to be (essential/permanent)","meaning_no":"å være (permanent)","category":"Completely Irregular","reflexive":false,"conjugations":{"1st sg (yo)":"soy","2nd sg (tú)":"eres","3rd sg (él/ella/ud.)":"es","1st pl (nosotros)":"somos","2nd pl (vosotros)":"sois","3rd pl (ellos/ellas/uds.)":"son"}},{"infinitive":"estar","level":"A1","meaning_en":"to be (state/location)","meaning_no":"å være (tilstand/sted)","category":"Completely Irregular","reflexive":false,"conjugations":{"1st sg (yo)":"estoy","2nd sg (tú)":"estás","3rd sg (él/ella/ud.)":"está","1st pl (nosotros)":"estamos","2nd pl (vosotros)":"estáis","3rd pl (ellos/ellas/uds.)":"están"}},{"infinitive":"ir","level":"A1","meaning_en":"to go","meaning_no":"å dra / å gå","category":"Completely Irregular","reflexive":false,"conjugations":{"1st sg (yo)":"voy","2nd sg (tú)":"vas","3rd sg (él/ella/ud.)":"va","1st pl (nosotros)":"vamos","2nd pl (vosotros)":"vais","3rd pl (ellos/ellas/uds.)":"van"}},{"infinitive":"haber","level":"A1","meaning_en":"to have (auxiliary) / there is","meaning_no":"å ha (hjelpeverb) / det finnes","category":"Completely Irregular","reflexive":false,"conjugations":{"1st sg (yo)":"he","2nd sg (tú)":"has","3rd sg (él/ella/ud.)":"ha","1st pl (nosotros)":"hemos","2nd pl (vosotros)":"habéis","3rd pl (ellos/ellas/uds.)":"han"}},{"infinitive":"tener","level":"A1","meaning_en":"to have","meaning_no":"å ha","category":"Hybrid (Irregular Yo + e -> ie)","reflexive":false,"conjugations":{"1st sg (yo)":"tengo","2nd sg (tú)":"tienes","3rd sg (él/ella/ud.)":"tiene","1st pl (nosotros)":"tenemos","2nd pl (vosotros)":"tenéis","3rd pl (ellos/ellas/uds.)":"tienen"}},{"infinitive":"venir","level":"A1","meaning_en":"to come","meaning_no":"å komme","category":"Hybrid (Irregular Yo + e -> ie)","reflexive":false,"conjugations":{"1st sg (yo)":"vengo","2nd sg (tú)":"vienes","3rd sg (él/ella/ud.)":"viene","1st pl (nosotros)":"venimos","2nd pl (vosotros)":"venís","3rd pl (ellos/ellas/uds.)":"vienen"}},{"infinitive":"decir","level":"A1","meaning_en":"to say / to tell","meaning_no":"å si / å fortelle","category":"Hybrid (Irregular Yo + e -> i)","reflexive":false,"conjugations":{"1st sg (yo)":"digo","2nd sg (tú)":"dices","3rd sg (él/ella/ud.)":"dice","1st pl (nosotros)":"decimos","2nd pl (vosotros)":"decís","3rd pl (ellos/ellas/uds.)":"dicen"}},{"infinitive":"oír","level":"A1","meaning_en":"to hear","meaning_no":"å høre","category":"Hybrid (Irregular Yo + i -> y)","reflexive":false,"conjugations":{"1st sg (yo)":"oigo","2nd sg (tú)":"oyes","3rd sg (él/ella/ud.)":"oye","1st pl (nosotros)":"oímos","2nd pl (vosotros)":"oís","3rd pl (ellos/ellas/uds.)":"oyen"}},{"infinitive":"hacer","level":"A1","meaning_en":"to do / to make","meaning_no":"å gjøre / å lage","category":"Irregular Yo (-go)","reflexive":false,"conjugations":{"1st sg (yo)":"hago","2nd sg (tú)":"haces","3rd sg (él/ella/ud.)":"hace","1st pl (nosotros)":"hacemos","2nd pl (vosotros)":"hacéis","3rd pl (ellos/ellas/uds.)":"hacen"}},{"infinitive":"poner","level":"A1","meaning_en":"to put / to place","meaning_no":"å sette / å legge","category":"Irregular Yo (-go)","reflexive":false,"conjugations":{"1st sg (yo)":"pongo","2nd sg (tú)":"pones","3rd sg (él/ella/ud.)":"pone","1st pl (nosotros)":"ponemos","2nd pl (vosotros)":"ponéis","3rd pl (ellos/ellas/uds.)":"ponen"}},{"infinitive":"salir","level":"A1","meaning_en":"to leave / to go out","meaning_no":"å gå ut / å dra","category":"Irregular Yo (-go)","reflexive":false,"conjugations":{"1st sg (yo)":"salgo","2nd sg (tú)":"sales","3rd sg (él/ella/ud.)":"sale","1st pl (nosotros)":"salimos","2nd pl (vosotros)":"salís","3rd pl (ellos/ellas/uds.)":"salen"}},{"infinitive":"traer","level":"A1","meaning_en":"to bring","meaning_no":"å ta med / å bringe","category":"Irregular Yo (-igo)","reflexive":false,"conjugations":{"1st sg (yo)":"traigo","2nd sg (tú)":"traes","3rd sg (él/ella/ud.)":"trae","1st pl (nosotros)":"traemos","2nd pl (vosotros)":"traéis","3rd pl (ellos/ellas/uds.)":"traen"}},{"infinitive":"conocer","level":"A1","meaning_en":"to know (person/place)","meaning_no":"å kjenne","category":"Irregular Yo (-zco)","reflexive":false,"conjugations":{"1st sg (yo)":"conozco","2nd sg (tú)":"conoces","3rd sg (él/ella/ud.)":"conoce","1st pl (nosotros)":"conocemos","2nd pl (vosotros)":"conocéis","3rd pl (ellos/ellas/uds.)":"conocen"}},{"infinitive":"dar","level":"A1","meaning_en":"to give","meaning_no":"å gi","category":"Irregular Yo (doy)","reflexive":false,"conjugations":{"1st sg (yo)":"doy","2nd sg (tú)":"das","3rd sg (él/ella/ud.)":"da","1st pl (nosotros)":"damos","2nd pl (vosotros)":"dais","3rd pl (ellos/ellas/uds.)":"dan"}},{"infinitive":"saber","level":"A1","meaning_en":"to know (fact/skill)","meaning_no":"å vite / å kunne","category":"Irregular Yo (sé)","reflexive":false,"conjugations":{"1st sg (yo)":"sé","2nd sg (tú)":"sabes","3rd sg (él/ella/ud.)":"sabe","1st pl (nosotros)":"sabemos","2nd pl (vosotros)":"sabéis","3rd pl (ellos/ellas/uds.)":"saben"}},{"infinitive":"ver","level":"A1","meaning_en":"to see","meaning_no":"å se","category":"Irregular Yo (veo)","reflexive":false,"conjugations":{"1st sg (yo)":"veo","2nd sg (tú)":"ves","3rd sg (él/ella/ud.)":"ve","1st pl (nosotros)":"vemos","2nd pl (vosotros)":"veis","3rd pl (ellos/ellas/uds.)":"ven"}},{"infinitive":"querer","level":"A1","meaning_en":"to want / to love","meaning_no":"å ville / å elske","category":"Stem-Changing (e -> ie)","reflexive":false,"conjugations":{"1st sg (yo)":"quiero","2nd sg (tú)":"quieres","3rd sg (él/ella/ud.)":"quiere","1st pl (nosotros)":"queremos","2nd pl (vosotros)":"queréis","3rd pl (ellos/ellas/uds.)":"quieren"}},{"infinitive":"poder","level":"A1","meaning_en":"to be able to / can","meaning_no":"å kunne","category":"Stem-Changing (o -> ue)","reflexive":false,"conjugations":{"1st sg (yo)":"puedo","2nd sg (tú)":"puedes","3rd sg (él/ella/ud.)":"puede","1st pl (nosotros)":"podemos","2nd pl (vosotros)":"podéis","3rd pl (ellos/ellas/uds.)":"pueden"}},{"infinitive":"jugar","level":"A1","meaning_en":"to play (game/sport)","meaning_no":"å spille / å leke","category":"Stem-Changing (u -> ue)","reflexive":false,"conjugations":{"1st sg (yo)":"juego","2nd sg (tú)":"juegas","3rd sg (él/ella/ud.)":"juega","1st pl (nosotros)":"jugamos","2nd pl (vosotros)":"jugáis","3rd pl (ellos/ellas/uds.)":"juegan"}},{"infinitive":"pensar","level":"A1","meaning_en":"to think","meaning_no":"å tenke","category":"Stem-Changing (e -> ie)","reflexive":false,"conjugations":{"1st sg (yo)":"pienso","2nd sg (tú)":"piensas","3rd sg (él/ella/ud.)":"piensa","1st pl (nosotros)":"pensamos","2nd pl (vosotros)":"pensáis","3rd pl (ellos/ellas/uds.)":"piensan"}},{"infinitive":"entender","level":"A1","meaning_en":"to understand","meaning_no":"å forstå","category":"Stem-Changing (e -> ie)","reflexive":false,"conjugations":{"1st sg (yo)":"entiendo","2nd sg (tú)":"entiendes","3rd sg (él/ella/ud.)":"entiende","1st pl (nosotros)":"entendemos","2nd pl (vosotros)":"entendéis","3rd pl (ellos/ellas/uds.)":"entienden"}},{"infinitive":"empezar","level":"A1","meaning_en":"to begin / to start","meaning_no":"å begynne / å starte","category":"Stem-Changing (e -> ie)","reflexive":false,"conjugations":{"1st sg (yo)":"empiezo","2nd sg (tú)":"empiezas","3rd sg (él/ella/ud.)":"empieza","1st pl (nosotros)":"empezamos","2nd pl (vosotros)":"empezáis","3rd pl (ellos/ellas/uds.)":"empiezan"}},{"infinitive":"cerrar","level":"A1","meaning_en":"to close","meaning_no":"å lukke / å stenge","category":"Stem-Changing (e -> ie)","reflexive":false,"conjugations":{"1st sg (yo)":"cierro","2nd sg (tú)":"cierras","3rd sg (él/ella/ud.)":"cierra","1st pl (nosotros)":"cerramos","2nd pl (vosotros)":"cerráis","3rd pl (ellos/ellas/uds.)":"cierran"}},{"infinitive":"preferir","level":"A1","meaning_en":"to prefer","meaning_no":"å foretrekke","category":"Stem-Changing (e -> ie)","reflexive":false,"conjugations":{"1st sg (yo)":"prefiero","2nd sg (tú)":"prefieres","3rd sg (él/ella/ud.)":"prefiere","1st pl (nosotros)":"preferimos","2nd pl (vosotros)":"preferís","3rd pl (ellos/ellas/uds.)":"prefieren"}},{"infinitive":"sentir","level":"A1","meaning_en":"to feel / to regret","meaning_no":"å føle / å beklage","category":"Stem-Changing (e -> ie)","reflexive":false,"conjugations":{"1st sg (yo)":"siento","2nd sg (tú)":"sientes","3rd sg (él/ella/ud.)":"siente","1st pl (nosotros)":"sentimos","2nd pl (vosotros)":"sentís","3rd pl (ellos/ellas/uds.)":"sienten"}},{"infinitive":"dormir","level":"A1","meaning_en":"to sleep","meaning_no":"å sove","category":"Stem-Changing (o -> ue)","reflexive":false,"conjugations":{"1st sg (yo)":"duermo","2nd sg (tú)":"duermes","3rd sg (él/ella/ud.)":"duerme","1st pl (nosotros)":"dormimos","2nd pl (vosotros)":"dormís","3rd pl (ellos/ellas/uds.)":"duermen"}},{"infinitive":"volver","level":"A1","meaning_en":"to return / to go back","meaning_no":"å vende tilbake","category":"Stem-Changing (o -> ue)","reflexive":false,"conjugations":{"1st sg (yo)":"vuelvo","2nd sg (tú)":"vuelves","3rd sg (él/ella/ud.)":"vuelve","1st pl (nosotros)":"volvemos","2nd pl (vosotros)":"volvéis","3rd pl (ellos/ellas/uds.)":"vuelven"}},{"infinitive":"encontrar","level":"A1","meaning_en":"to find","meaning_no":"å finne","category":"Stem-Changing (o -> ue)","reflexive":false,"conjugations":{"1st sg (yo)":"encuentro","2nd sg (tú)":"encuentras","3rd sg (él/ella/ud.)":"encuentra","1st pl (nosotros)":"encontramos","2nd pl (vosotros)":"encontráis","3rd pl (ellos/ellas/uds.)":"encuentran"}},{"infinitive":"costar","level":"A1","meaning_en":"to cost","meaning_no":"å koste","category":"Stem-Changing (o -> ue)","reflexive":false,"conjugations":{"1st sg (yo)":"cuesto","2nd sg (tú)":"cuestas","3rd sg (él/ella/ud.)":"cuesta","1st pl (nosotros)":"costamos","2nd pl (vosotros)":"costáis","3rd pl (ellos/ellas/uds.)":"cuestan"}},{"infinitive":"almorzar","level":"A1","meaning_en":"to have lunch","meaning_no":"å spise lunsj","category":"Stem-Changing (o -> ue)","reflexive":false,"conjugations":{"1st sg (yo)":"almuerzo","2nd sg (tú)":"almuerzas","3rd sg (él/ella/ud.)":"almuerza","1st pl (nosotros)":"almorzamos","2nd pl (vosotros)":"almorzáis","3rd pl (ellos/ellas/uds.)":"almuerzan"}},{"infinitive":"pedir","level":"A1","meaning_en":"to ask for / to order","meaning_no":"å be om / å bestille","category":"Stem-Changing (e -> i)","reflexive":false,"conjugations":{"1st sg (yo)":"pido","2nd sg (tú)":"pides","3rd sg (él/ella/ud.)":"pide","1st pl (nosotros)":"pedimos","2nd pl (vosotros)":"pedís","3rd pl (ellos/ellas/uds.)":"piden"}},{"infinitive":"servir","level":"A1","meaning_en":"to serve","meaning_no":"å servere / å tjene","category":"Stem-Changing (e -> i)","reflexive":false,"conjugations":{"1st sg (yo)":"sirvo","2nd sg (tú)":"sirves","3rd sg (él/ella/ud.)":"sirve","1st pl (nosotros)":"servimos","2nd pl (vosotros)":"servís","3rd pl (ellos/ellas/uds.)":"sirven"}},{"infinitive":"repetir","level":"A1","meaning_en":"to repeat","meaning_no":"å gjenta","category":"Stem-Changing (e -> i)","reflexive":false,"conjugations":{"1st sg (yo)":"repito","2nd sg (tú)":"repites","3rd sg (él/ella/ud.)":"repite","1st pl (nosotros)":"repetimos","2nd pl (vosotros)":"repetís","3rd pl (ellos/ellas/uds.)":"repiten"}},{"infinitive":"seguir","level":"A1","meaning_en":"to follow / to continue","meaning_no":"å følge / å fortsette","category":"Stem-Changing (e -> i) + Spelling-Change","reflexive":false,"conjugations":{"1st sg (yo)":"sigo","2nd sg (tú)":"sigues","3rd sg (él/ella/ud.)":"sigue","1st pl (nosotros)":"seguimos","2nd pl (vosotros)":"seguís","3rd pl (ellos/ellas/uds.)":"siguen"}},{"infinitive":"coger","level":"A1","meaning_en":"to take / to catch","meaning_no":"å ta / å fange","category":"Spelling-Change (-ger -> -jo)","reflexive":false,"conjugations":{"1st sg (yo)":"cojo","2nd sg (tú)":"coges","3rd sg (él/ella/ud.)":"coge","1st pl (nosotros)":"cogemos","2nd pl (vosotros)":"cogéis","3rd pl (ellos/ellas/uds.)":"cogen"}},{"infinitive":"caer","level":"A2","meaning_en":"to fall","meaning_no":"å falle","category":"Irregular Yo (-igo)","reflexive":false,"conjugations":{"1st sg (yo)":"caigo","2nd sg (tú)":"caes","3rd sg (él/ella/ud.)":"cae","1st pl (nosotros)":"caemos","2nd pl (vosotros)":"caéis","3rd pl (ellos/ellas/uds.)":"caen"}},{"infinitive":"valer","level":"A2","meaning_en":"to be worth","meaning_no":"å være verdt","category":"Irregular Yo (-go)","reflexive":false,"conjugations":{"1st sg (yo)":"valgo","2nd sg (tú)":"vales","3rd sg (él/ella/ud.)":"vale","1st pl (nosotros)":"valemos","2nd pl (vosotros)":"valéis","3rd pl (ellos/ellas/uds.)":"valen"}},{"infinitive":"parecer","level":"A2","meaning_en":"to seem / to appear","meaning_no":"å virke / å synes","category":"Irregular Yo (-zco)","reflexive":false,"conjugations":{"1st sg (yo)":"parezco","2nd sg (tú)":"pareces","3rd sg (él/ella/ud.)":"parece","1st pl (nosotros)":"parecemos","2nd pl (vosotros)":"parecéis","3rd pl (ellos/ellas/uds.)":"parecen"}},{"infinitive":"aparecer","level":"A2","meaning_en":"to appear / to show up","meaning_no":"å dukke opp / å vise seg","category":"Irregular Yo (-zco)","reflexive":false,"conjugations":{"1st sg (yo)":"aparezco","2nd sg (tú)":"apareces","3rd sg (él/ella/ud.)":"aparece","1st pl (nosotros)":"aparecemos","2nd pl (vosotros)":"aparecéis","3rd pl (ellos/ellas/uds.)":"aparecen"}},{"infinitive":"ofrecer","level":"A2","meaning_en":"to offer","meaning_no":"å tilby","category":"Irregular Yo (-zco)","reflexive":false,"conjugations":{"1st sg (yo)":"ofrezco","2nd sg (tú)":"ofreces","3rd sg (él/ella/ud.)":"ofrece","1st pl (nosotros)":"ofrecemos","2nd pl (vosotros)":"ofrecéis","3rd pl (ellos/ellas/uds.)":"ofrecen"}},{"infinitive":"conducir","level":"A2","meaning_en":"to drive / to lead","meaning_no":"å kjøre / å lede","category":"Irregular Yo (-zco)","reflexive":false,"conjugations":{"1st sg (yo)":"conduzco","2nd sg (tú)":"conduces","3rd sg (él/ella/ud.)":"conduce","1st pl (nosotros)":"conducimos","2nd pl (vosotros)":"conducís","3rd pl (ellos/ellas/uds.)":"conducen"}},{"infinitive":"traducir","level":"A2","meaning_en":"to translate","meaning_no":"å oversette","category":"Irregular Yo (-zco)","reflexive":false,"conjugations":{"1st sg (yo)":"traduzco","2nd sg (tú)":"traduces","3rd sg (él/ella/ud.)":"traduce","1st pl (nosotros)":"traducimos","2nd pl (vosotros)":"traducís","3rd pl (ellos/ellas/uds.)":"traducen"}},{"infinitive":"producir","level":"A2","meaning_en":"to produce","meaning_no":"å produsere","category":"Irregular Yo (-zco)","reflexive":false,"conjugations":{"1st sg (yo)":"produzco","2nd sg (tú)":"produces","3rd sg (él/ella/ud.)":"produce","1st pl (nosotros)":"producimos","2nd pl (vosotros)":"producís","3rd pl (ellos/ellas/uds.)":"producen"}},{"infinitive":"crecer","level":"A2","meaning_en":"to grow","meaning_no":"å vokse","category":"Irregular Yo (-zco)","reflexive":false,"conjugations":{"1st sg (yo)":"crezco","2nd sg (tú)":"creces","3rd sg (él/ella/ud.)":"crece","1st pl (nosotros)":"crecemos","2nd pl (vosotros)":"crecéis","3rd pl (ellos/ellas/uds.)":"crecen"}},{"infinitive":"nacer","level":"A2","meaning_en":"to be born","meaning_no":"å bli født","category":"Irregular Yo (-zco)","reflexive":false,"conjugations":{"1st sg (yo)":"nazco","2nd sg (tú)":"naces","3rd sg (él/ella/ud.)":"nace","1st pl (nosotros)":"nacemos","2nd pl (vosotros)":"nacéis","3rd pl (ellos/ellas/uds.)":"nacen"}},{"infinitive":"comenzar","level":"A2","meaning_en":"to commence / to start","meaning_no":"å begynne","category":"Stem-Changing (e -> ie)","reflexive":false,"conjugations":{"1st sg (yo)":"comienzo","2nd sg (tú)":"comienzas","3rd sg (él/ella/ud.)":"comienza","1st pl (nosotros)":"comenzamos","2nd pl (vosotros)":"comenzáis","3rd pl (ellos/ellas/uds.)":"comienzan"}},{"infinitive":"perder","level":"A2","meaning_en":"to lose / to miss","meaning_no":"å miste / å tape","category":"Stem-Changing (e -> ie)","reflexive":false,"conjugations":{"1st sg (yo)":"pierdo","2nd sg (tú)":"pierdes","3rd sg (él/ella/ud.)":"pierde","1st pl (nosotros)":"perdemos","2nd pl (vosotros)":"perdéis","3rd pl (ellos/ellas/uds.)":"pierden"}},{"infinitive":"despertar","level":"A2","meaning_en":"to wake up","meaning_no":"å vekke / å våkne","category":"Stem-Changing (e -> ie)","reflexive":false,"conjugations":{"1st sg (yo)":"despierto","2nd sg (tú)":"despiertas","3rd sg (él/ella/ud.)":"despierta","1st pl (nosotros)":"despertamos","2nd pl (vosotros)":"despertáis","3rd pl (ellos/ellas/uds.)":"despiertan"}},{"infinitive":"recomendar","level":"A2","meaning_en":"to recommend","meaning_no":"å anbefale","category":"Stem-Changing (e -> ie)","reflexive":false,"conjugations":{"1st sg (yo)":"recomiendo","2nd sg (tú)":"recomiendas","3rd sg (él/ella/ud.)":"recomienda","1st pl (nosotros)":"recomendamos","2nd pl (vosotros)":"recomendáis","3rd pl (ellos/ellas/uds.)":"recomiendan"}},{"infinitive":"mentir","level":"A2","meaning_en":"to lie","meaning_no":"å lyve","category":"Stem-Changing (e -> ie)","reflexive":false,"conjugations":{"1st sg (yo)":"miento","2nd sg (tú)":"mientes","3rd sg (él/ella/ud.)":"miente","1st pl (nosotros)":"mentimos","2nd pl (vosotros)":"mentís","3rd pl (ellos/ellas/uds.)":"mienten"}},{"infinitive":"divertir","level":"A2","meaning_en":"to entertain / to amuse","meaning_no":"å underholde / å more","category":"Stem-Changing (e -> ie)","reflexive":false,"conjugations":{"1st sg (yo)":"divierto","2nd sg (tú)":"diviertes","3rd sg (él/ella/ud.)":"divierte","1st pl (nosotros)":"divertimos","2nd pl (vosotros)":"divertís","3rd pl (ellos/ellas/uds.)":"divierten"}},{"infinitive":"sentar","level":"A2","meaning_en":"to seat / to sit","meaning_no":"å sette (seg)","category":"Stem-Changing (e -> ie)","reflexive":false,"conjugations":{"1st sg (yo)":"siento","2nd sg (tú)":"sientas","3rd sg (él/ella/ud.)":"sienta","1st pl (nosotros)":"sentamos","2nd pl (vosotros)":"sentáis","3rd pl (ellos/ellas/uds.)":"sientan"}},{"infinitive":"recordar","level":"A2","meaning_en":"to remember / to remind","meaning_no":"å huske / å minne om","category":"Stem-Changing (o -> ue)","reflexive":false,"conjugations":{"1st sg (yo)":"recuerdo","2nd sg (tú)":"recuerdas","3rd sg (él/ella/ud.)":"recuerda","1st pl (nosotros)":"recordamos","2nd pl (vosotros)":"recordáis","3rd pl (ellos/ellas/uds.)":"recuerdan"}},{"infinitive":"contar","level":"A2","meaning_en":"to count / to tell (a story)","meaning_no":"å telle / å fortelle","category":"Stem-Changing (o -> ue)","reflexive":false,"conjugations":{"1st sg (yo)":"cuento","2nd sg (tú)":"cuentas","3rd sg (él/ella/ud.)":"cuenta","1st pl (nosotros)":"contamos","2nd pl (vosotros)":"contáis","3rd pl (ellos/ellas/uds.)":"cuentan"}},{"infinitive":"mostrar","level":"A2","meaning_en":"to show","meaning_no":"å vise","category":"Stem-Changing (o -> ue)","reflexive":false,"conjugations":{"1st sg (yo)":"muestro","2nd sg (tú)":"muestras","3rd sg (él/ella/ud.)":"muestra","1st pl (nosotros)":"mostramos","2nd pl (vosotros)":"mostráis","3rd pl (ellos/ellas/uds.)":"muestran"}},{"infinitive":"probar","level":"A2","meaning_en":"to try / to taste","meaning_no":"å prøve / å smake","category":"Stem-Changing (o -> ue)","reflexive":false,"conjugations":{"1st sg (yo)":"pruebo","2nd sg (tú)":"pruebas","3rd sg (él/ella/ud.)":"prueba","1st pl (nosotros)":"probamos","2nd pl (vosotros)":"probáis","3rd pl (ellos/ellas/uds.)":"prueban"}},{"infinitive":"mover","level":"A2","meaning_en":"to move","meaning_no":"å flytte / å bevege","category":"Stem-Changing (o -> ue)","reflexive":false,"conjugations":{"1st sg (yo)":"muevo","2nd sg (tú)":"mueves","3rd sg (él/ella/ud.)":"mueve","1st pl (nosotros)":"movemos","2nd pl (vosotros)":"movéis","3rd pl (ellos/ellas/uds.)":"mueven"}},{"infinitive":"morir","level":"A2","meaning_en":"to die","meaning_no":"å dø","category":"Stem-Changing (o -> ue)","reflexive":false,"conjugations":{"1st sg (yo)":"muero","2nd sg (tú)":"mueres","3rd sg (él/ella/ud.)":"muere","1st pl (nosotros)":"morimos","2nd pl (vosotros)":"morís","3rd pl (ellos/ellas/uds.)":"mueren"}},{"infinitive":"soñar","level":"A2","meaning_en":"to dream","meaning_no":"å drømme","category":"Stem-Changing (o -> ue)","reflexive":false,"conjugations":{"1st sg (yo)":"sueño","2nd sg (tú)":"sueñas","3rd sg (él/ella/ud.)":"sueña","1st pl (nosotros)":"soñamos","2nd pl (vosotros)":"soñáis","3rd pl (ellos/ellas/uds.)":"sueñan"}},{"infinitive":"volar","level":"A2","meaning_en":"to fly","meaning_no":"å fly","category":"Stem-Changing (o -> ue)","reflexive":false,"conjugations":{"1st sg (yo)":"vuelo","2nd sg (tú)":"vuelas","3rd sg (él/ella/ud.)":"vuela","1st pl (nosotros)":"volamos","2nd pl (vosotros)":"voláis","3rd pl (ellos/ellas/uds.)":"vuelan"}},{"infinitive":"devolver","level":"A2","meaning_en":"to return (an item)","meaning_no":"å levere tilbake","category":"Stem-Changing (o -> ue)","reflexive":false,"conjugations":{"1st sg (yo)":"devuelvo","2nd sg (tú)":"devuelves","3rd sg (él/ella/ud.)":"devuelve","1st pl (nosotros)":"devolvemos","2nd pl (vosotros)":"devolvéis","3rd pl (ellos/ellas/uds.)":"devuelven"}},{"infinitive":"acostar","level":"A2","meaning_en":"to put to bed / to lie down","meaning_no":"å legge (seg)","category":"Stem-Changing (o -> ue)","reflexive":false,"conjugations":{"1st sg (yo)":"acuesto","2nd sg (tú)":"acuestas","3rd sg (él/ella/ud.)":"acuesta","1st pl (nosotros)":"acostamos","2nd pl (vosotros)":"acostáis","3rd pl (ellos/ellas/uds.)":"acuestan"}},{"infinitive":"vestir","level":"A2","meaning_en":"to dress","meaning_no":"å kle på (seg)","category":"Stem-Changing (e -> i)","reflexive":false,"conjugations":{"1st sg (yo)":"visto","2nd sg (tú)":"vistes","3rd sg (él/ella/ud.)":"viste","1st pl (nosotros)":"vestimos","2nd pl (vosotros)":"vestís","3rd pl (ellos/ellas/uds.)":"visten"}},{"infinitive":"despedir","level":"A2","meaning_en":"to say goodbye / to fire","meaning_no":"å ta farvel / å si opp","category":"Stem-Changing (e -> i)","reflexive":false,"conjugations":{"1st sg (yo)":"despido","2nd sg (tú)":"despides","3rd sg (él/ella/ud.)":"despide","1st pl (nosotros)":"despedimos","2nd pl (vosotros)":"despedís","3rd pl (ellos/ellas/uds.)":"despiden"}},{"infinitive":"reír","level":"A2","meaning_en":"to laugh","meaning_no":"å le","category":"Stem-Changing (e -> i) + Accent rules","reflexive":false,"conjugations":{"1st sg (yo)":"río","2nd sg (tú)":"ríes","3rd sg (él/ella/ud.)":"ríe","1st pl (nosotros)":"reímos","2nd pl (vosotros)":"reís","3rd pl (ellos/ellas/uds.)":"ríen"}},{"infinitive":"sonreír","level":"A2","meaning_en":"to smile","meaning_no":"å smile","category":"Stem-Changing (e -> i) + Accent rules","reflexive":false,"conjugations":{"1st sg (yo)":"sonrío","2nd sg (tú)":"sonríes","3rd sg (él/ella/ud.)":"sonríe","1st pl (nosotros)":"sonreímos","2nd pl (vosotros)":"sonreís","3rd pl (ellos/ellas/uds.)":"sonríen"}},{"infinitive":"conseguir","level":"A2","meaning_en":"to get / to achieve","meaning_no":"å oppnå / å skaffe","category":"Stem-Changing (e -> i) + Spelling-Change","reflexive":false,"conjugations":{"1st sg (yo)":"consigo","2nd sg (tú)":"consigues","3rd sg (él/ella/ud.)":"consigue","1st pl (nosotros)":"conseguimos","2nd pl (vosotros)":"conseguís","3rd pl (ellos/ellas/uds.)":"consiguen"}},{"infinitive":"elegir","level":"A2","meaning_en":"to choose / to elect","meaning_no":"å velge","category":"Stem-Changing (e -> i) + Spelling-Change","reflexive":false,"conjugations":{"1st sg (yo)":"elijo","2nd sg (tú)":"eliges","3rd sg (él/ella/ud.)":"elige","1st pl (nosotros)":"elegimos","2nd pl (vosotros)":"elegís","3rd pl (ellos/ellas/uds.)":"eligen"}},{"infinitive":"recoger","level":"A2","meaning_en":"to pick up / to collect","meaning_no":"å plukke opp / å hente","category":"Spelling-Change (-ger -> -jo)","reflexive":false,"conjugations":{"1st sg (yo)":"recojo","2nd sg (tú)":"recoges","3rd sg (él/ella/ud.)":"recoge","1st pl (nosotros)":"recogemos","2nd pl (vosotros)":"recogéis","3rd pl (ellos/ellas/uds.)":"recogen"}},{"infinitive":"construir","level":"A2","meaning_en":"to build","meaning_no":"å bygge","category":"Spelling-Change (-uir -> add y)","reflexive":false,"conjugations":{"1st sg (yo)":"construyo","2nd sg (tú)":"construyes","3rd sg (él/ella/ud.)":"construye","1st pl (nosotros)":"construimos","2nd pl (vosotros)":"construís","3rd pl (ellos/ellas/uds.)":"construyen"}},{"infinitive":"mantener","level":"B1","meaning_en":"to maintain / to keep","meaning_no":"å opprettholde / å beholde","category":"Hybrid (Irregular Yo + e -> ie)","reflexive":false,"conjugations":{"1st sg (yo)":"mantengo","2nd sg (tú)":"mantienes","3rd sg (él/ella/ud.)":"mantiene","1st pl (nosotros)":"mantenemos","2nd pl (vosotros)":"mantenéis","3rd pl (ellos/ellas/uds.)":"mantienen"}},{"infinitive":"obtener","level":"B1","meaning_en":"to obtain / to get","meaning_no":"å oppnå / å få","category":"Hybrid (Irregular Yo + e -> ie)","reflexive":false,"conjugations":{"1st sg (yo)":"obtengo","2nd sg (tú)":"obtienes","3rd sg (él/ella/ud.)":"obtiene","1st pl (nosotros)":"obtenemos","2nd pl (vosotros)":"obtenéis","3rd pl (ellos/ellas/uds.)":"obtienen"}},{"infinitive":"detener","level":"B1","meaning_en":"to stop / to detain","meaning_no":"å stoppe / å stanse","category":"Hybrid (Irregular Yo + e -> ie)","reflexive":false,"conjugations":{"1st sg (yo)":"detengo","2nd sg (tú)":"detienes","3rd sg (él/ella/ud.)":"detiene","1st pl (nosotros)":"detenemos","2nd pl (vosotros)":"detenéis","3rd pl (ellos/ellas/uds.)":"detienen"}},{"infinitive":"contener","level":"B1","meaning_en":"to contain","meaning_no":"å inneholde","category":"Hybrid (Irregular Yo + e -> ie)","reflexive":false,"conjugations":{"1st sg (yo)":"contengo","2nd sg (tú)":"contienes","3rd sg (él/ella/ud.)":"contiene","1st pl (nosotros)":"contenemos","2nd pl (vosotros)":"contenéis","3rd pl (ellos/ellas/uds.)":"contienen"}},{"infinitive":"convenir","level":"B1","meaning_en":"to suit / to agree","meaning_no":"å passe / å lønne seg","category":"Hybrid (Irregular Yo + e -> ie)","reflexive":false,"conjugations":{"1st sg (yo)":"convengo","2nd sg (tú)":"convienes","3rd sg (él/ella/ud.)":"conviene","1st pl (nosotros)":"convenimos","2nd pl (vosotros)":"convenís","3rd pl (ellos/ellas/uds.)":"convienen"}},{"infinitive":"prevenir","level":"B1","meaning_en":"to prevent / to warn","meaning_no":"å forebygge / å advare","category":"Hybrid (Irregular Yo + e -> ie)","reflexive":false,"conjugations":{"1st sg (yo)":"prevengo","2nd sg (tú)":"previenes","3rd sg (él/ella/ud.)":"previene","1st pl (nosotros)":"prevenimos","2nd pl (vosotros)":"prevenís","3rd pl (ellos/ellas/uds.)":"previenen"}},{"infinitive":"suponer","level":"B1","meaning_en":"to suppose / to assume","meaning_no":"å anta / å formode","category":"Irregular Yo (-go)","reflexive":false,"conjugations":{"1st sg (yo)":"supongo","2nd sg (tú)":"supones","3rd sg (él/ella/ud.)":"supone","1st pl (nosotros)":"suponemos","2nd pl (vosotros)":"suponéis","3rd pl (ellos/ellas/uds.)":"suponen"}},{"infinitive":"proponer","level":"B1","meaning_en":"to propose / to suggest","meaning_no":"å foreslå","category":"Irregular Yo (-go)","reflexive":false,"conjugations":{"1st sg (yo)":"propongo","2nd sg (tú)":"propones","3rd sg (él/ella/ud.)":"propone","1st pl (nosotros)":"proponemos","2nd pl (vosotros)":"proponéis","3rd pl (ellos/ellas/uds.)":"proponen"}},{"infinitive":"componer","level":"B1","meaning_en":"to compose / to fix","meaning_no":"å komponere / å sette sammen","category":"Irregular Yo (-go)","reflexive":false,"conjugations":{"1st sg (yo)":"compongo","2nd sg (tú)":"compones","3rd sg (él/ella/ud.)":"compone","1st pl (nosotros)":"componemos","2nd pl (vosotros)":"componéis","3rd pl (ellos/ellas/uds.)":"componen"}},{"infinitive":"exponer","level":"B1","meaning_en":"to expose / to exhibit","meaning_no":"å utsette / å stille ut","category":"Irregular Yo (-go)","reflexive":false,"conjugations":{"1st sg (yo)":"expongo","2nd sg (tú)":"expones","3rd sg (él/ella/ud.)":"expone","1st pl (nosotros)":"exponemos","2nd pl (vosotros)":"exponéis","3rd pl (ellos/ellas/uds.)":"exponen"}},{"infinitive":"atraer","level":"B1","meaning_en":"to attract","meaning_no":"å tiltrekke","category":"Irregular Yo (-igo)","reflexive":false,"conjugations":{"1st sg (yo)":"atraigo","2nd sg (tú)":"atraes","3rd sg (él/ella/ud.)":"atrae","1st pl (nosotros)":"atraemos","2nd pl (vosotros)":"atraéis","3rd pl (ellos/ellas/uds.)":"atraen"}},{"infinitive":"agradecer","level":"B1","meaning_en":"to thank / to be grateful","meaning_no":"å takke / å sette pris på","category":"Irregular Yo (-zco)","reflexive":false,"conjugations":{"1st sg (yo)":"agradezco","2nd sg (tú)":"agradeces","3rd sg (él/ella/ud.)":"agradece","1st pl (nosotros)":"agradecemos","2nd pl (vosotros)":"agradecéis","3rd pl (ellos/ellas/uds.)":"agradecen"}},{"infinitive":"pertenecer","level":"B1","meaning_en":"to belong","meaning_no":"å tilhøre","category":"Irregular Yo (-zco)","reflexive":false,"conjugations":{"1st sg (yo)":"pertenezco","2nd sg (tú)":"perteneces","3rd sg (él/ella/ud.)":"pertenece","1st pl (nosotros)":"pertenecemos","2nd pl (vosotros)":"pertenecéis","3rd pl (ellos/ellas/uds.)":"pertenecen"}},{"infinitive":"reconocer","level":"B1","meaning_en":"to recognize","meaning_no":"å gjenkjenne / å anerkjenne","category":"Irregular Yo (-zco)","reflexive":false,"conjugations":{"1st sg (yo)":"reconozco","2nd sg (tú)":"reconoces","3rd sg (él/ella/ud.)":"reconoce","1st pl (nosotros)":"reconocemos","2nd pl (vosotros)":"reconocéis","3rd pl (ellos/ellas/uds.)":"reconocen"}},{"infinitive":"establecer","level":"B1","meaning_en":"to establish","meaning_no":"å etablere / å fastsette","category":"Irregular Yo (-zco)","reflexive":false,"conjugations":{"1st sg (yo)":"establezco","2nd sg (tú)":"estableces","3rd sg (él/ella/ud.)":"establece","1st pl (nosotros)":"establecemos","2nd pl (vosotros)":"establecéis","3rd pl (ellos/ellas/uds.)":"establecen"}},{"infinitive":"reducir","level":"B1","meaning_en":"to reduce","meaning_no":"å redusere","category":"Irregular Yo (-zco)","reflexive":false,"conjugations":{"1st sg (yo)":"reduzco","2nd sg (tú)":"reduces","3rd sg (él/ella/ud.)":"reduce","1st pl (nosotros)":"reducimos","2nd pl (vosotros)":"reducís","3rd pl (ellos/ellas/uds.)":"reducen"}},{"infinitive":"introducir","level":"B1","meaning_en":"to introduce / to insert","meaning_no":"å introdusere / å føre inn","category":"Irregular Yo (-zco)","reflexive":false,"conjugations":{"1st sg (yo)":"introduzco","2nd sg (tú)":"introduces","3rd sg (él/ella/ud.)":"introduce","1st pl (nosotros)":"introducimos","2nd pl (vosotros)":"introducís","3rd pl (ellos/ellas/uds.)":"introducen"}},{"infinitive":"defender","level":"B1","meaning_en":"to defend","meaning_no":"å forsvare","category":"Stem-Changing (e -> ie)","reflexive":false,"conjugations":{"1st sg (yo)":"defiendo","2nd sg (tú)":"defiendes","3rd sg (él/ella/ud.)":"defiende","1st pl (nosotros)":"defendemos","2nd pl (vosotros)":"defendéis","3rd pl (ellos/ellas/uds.)":"defienden"}},{"infinitive":"convertir","level":"B1","meaning_en":"to convert / to turn into","meaning_no":"å forvandle / å konvertere","category":"Stem-Changing (e -> ie)","reflexive":false,"conjugations":{"1st sg (yo)":"convierto","2nd sg (tú)":"conviertes","3rd sg (él/ella/ud.)":"convierte","1st pl (nosotros)":"convertimos","2nd pl (vosotros)":"convertís","3rd pl (ellos/ellas/uds.)":"convierten"}},{"infinitive":"sugerir","level":"B1","meaning_en":"to suggest","meaning_no":"å foreslå","category":"Stem-Changing (e -> ie)","reflexive":false,"conjugations":{"1st sg (yo)":"sugiero","2nd sg (tú)":"sugieres","3rd sg (él/ella/ud.)":"sugiere","1st pl (nosotros)":"sugerimos","2nd pl (vosotros)":"sugerís","3rd pl (ellos/ellas/uds.)":"sugieren"}},{"infinitive":"advertir","level":"B1","meaning_en":"to warn / to notice","meaning_no":"å advare / å merke","category":"Stem-Changing (e -> ie)","reflexive":false,"conjugations":{"1st sg (yo)":"advierto","2nd sg (tú)":"adviertes","3rd sg (él/ella/ud.)":"advierte","1st pl (nosotros)":"advertimos","2nd pl (vosotros)":"advertís","3rd pl (ellos/ellas/uds.)":"advierten"}},{"infinitive":"resolver","level":"B1","meaning_en":"to solve / to resolve","meaning_no":"å løse","category":"Stem-Changing (o -> ue)","reflexive":false,"conjugations":{"1st sg (yo)":"resuelvo","2nd sg (tú)":"resuelves","3rd sg (él/ella/ud.)":"resuelve","1st pl (nosotros)":"resolvemos","2nd pl (vosotros)":"resolvéis","3rd pl (ellos/ellas/uds.)":"resuelven"}},{"infinitive":"demostrar","level":"B1","meaning_en":"to demonstrate / to prove","meaning_no":"å demonstrere / å bevise","category":"Stem-Changing (o -> ue)","reflexive":false,"conjugations":{"1st sg (yo)":"demuestro","2nd sg (tú)":"demuestras","3rd sg (él/ella/ud.)":"demuestra","1st pl (nosotros)":"demostramos","2nd pl (vosotros)":"demostráis","3rd pl (ellos/ellas/uds.)":"demuestran"}},{"infinitive":"competir","level":"B1","meaning_en":"to compete","meaning_no":"å konkurrere","category":"Stem-Changing (e -> i)","reflexive":false,"conjugations":{"1st sg (yo)":"compito","2nd sg (tú)":"compites","3rd sg (él/ella/ud.)":"compite","1st pl (nosotros)":"competimos","2nd pl (vosotros)":"competís","3rd pl (ellos/ellas/uds.)":"compiten"}},{"infinitive":"impedir","level":"B1","meaning_en":"to prevent / to hinder","meaning_no":"å forhindre","category":"Stem-Changing (e -> i)","reflexive":false,"conjugations":{"1st sg (yo)":"impido","2nd sg (tú)":"impides","3rd sg (él/ella/ud.)":"impide","1st pl (nosotros)":"impedimos","2nd pl (vosotros)":"impedís","3rd pl (ellos/ellas/uds.)":"impiden"}},{"infinitive":"corregir","level":"B1","meaning_en":"to correct","meaning_no":"å rette / å korrigere","category":"Stem-Changing (e -> i) + Spelling-Change","reflexive":false,"conjugations":{"1st sg (yo)":"corrijo","2nd sg (tú)":"corriges","3rd sg (él/ella/ud.)":"corrige","1st pl (nosotros)":"corregimos","2nd pl (vosotros)":"corregís","3rd pl (ellos/ellas/uds.)":"corrigen"}},{"infinitive":"proteger","level":"B1","meaning_en":"to protect","meaning_no":"å beskytte","category":"Spelling-Change (-ger -> -jo)","reflexive":false,"conjugations":{"1st sg (yo)":"protejo","2nd sg (tú)":"proteges","3rd sg (él/ella/ud.)":"protege","1st pl (nosotros)":"protegemos","2nd pl (vosotros)":"protegéis","3rd pl (ellos/ellas/uds.)":"protegen"}},{"infinitive":"dirigir","level":"B1","meaning_en":"to direct / to lead","meaning_no":"å lede / å styre","category":"Spelling-Change (-gir -> -jo)","reflexive":false,"conjugations":{"1st sg (yo)":"dirijo","2nd sg (tú)":"diriges","3rd sg (él/ella/ud.)":"dirige","1st pl (nosotros)":"dirigimos","2nd pl (vosotros)":"dirigís","3rd pl (ellos/ellas/uds.)":"dirigen"}},{"infinitive":"incluir","level":"B1","meaning_en":"to include","meaning_no":"å inkludere","category":"Spelling-Change (-uir -> add y)","reflexive":false,"conjugations":{"1st sg (yo)":"incluyo","2nd sg (tú)":"incluyes","3rd sg (él/ella/ud.)":"incluye","1st pl (nosotros)":"incluimos","2nd pl (vosotros)":"incluís","3rd pl (ellos/ellas/uds.)":"incluyen"}},{"infinitive":"destruir","level":"B1","meaning_en":"to destroy","meaning_no":"å ødelegge","category":"Spelling-Change (-uir -> add y)","reflexive":false,"conjugations":{"1st sg (yo)":"destruyo","2nd sg (tú)":"destruyes","3rd sg (él/ella/ud.)":"destruye","1st pl (nosotros)":"destruimos","2nd pl (vosotros)":"destruís","3rd pl (ellos/ellas/uds.)":"destruyen"}},{"infinitive":"abstraer","level":"B2","meaning_en":"to abstract / to detach","meaning_no":"å abstrahere / å koble av","category":"Irregular Yo (-igo)","reflexive":false,"conjugations":{"1st sg (yo)":"abstraigo","2nd sg (tú)":"abstraes","3rd sg (él/ella/ud.)":"abstrae","1st pl (nosotros)":"abstraemos","2nd pl (vosotros)":"abstraéis","3rd pl (ellos/ellas/uds.)":"abstraen"}},{"infinitive":"adherir","level":"B2","meaning_en":"to adhere / to stick","meaning_no":"å feste / å slutte seg til","category":"Stem-Changing (e -> ie)","reflexive":false,"conjugations":{"1st sg (yo)":"adhiero","2nd sg (tú)":"adhieres","3rd sg (él/ella/ud.)":"adhiere","1st pl (nosotros)":"adherimos","2nd pl (vosotros)":"adherís","3rd pl (ellos/ellas/uds.)":"adhieren"}},{"infinitive":"adquirir","level":"B2","meaning_en":"to acquire / to purchase","meaning_no":"å anskaffe / å erverve","category":"Stem-Changing (i -> ie)","reflexive":false,"conjugations":{"1st sg (yo)":"adquiero","2nd sg (tú)":"adquieres","3rd sg (él/ella/ud.)":"adquiere","1st pl (nosotros)":"adquirimos","2nd pl (vosotros)":"adquirís","3rd pl (ellos/ellas/uds.)":"adquieren"}},{"infinitive":"atribuir","level":"B2","meaning_en":"to attribute / to assign","meaning_no":"å tilskrive / å tildele","category":"Spelling-Change (-uir -> add y)","reflexive":false,"conjugations":{"1st sg (yo)":"atribuyo","2nd sg (tú)":"atribuyes","3rd sg (él/ella/ud.)":"atribuye","1st pl (nosotros)":"atribuimos","2nd pl (vosotros)":"atribuís","3rd pl (ellos/ellas/uds.)":"atribuyen"}},{"infinitive":"carecer","level":"B2","meaning_en":"to lack","meaning_no":"å mangle","category":"Irregular Yo (-zco)","reflexive":false,"conjugations":{"1st sg (yo)":"carezco","2nd sg (tú)":"careces","3rd sg (él/ella/ud.)":"carece","1st pl (nosotros)":"carecemos","2nd pl (vosotros)":"carecéis","3rd pl (ellos/ellas/uds.)":"carecen"}},{"infinitive":"concebir","level":"B2","meaning_en":"to conceive / to imagine","meaning_no":"å unnfange / å forestille seg","category":"Stem-Changing (e -> i)","reflexive":false,"conjugations":{"1st sg (yo)":"concibo","2nd sg (tú)":"concibes","3rd sg (él/ella/ud.)":"concibe","1st pl (nosotros)":"concebimos","2nd pl (vosotros)":"concebís","3rd pl (ellos/ellas/uds.)":"conciben"}},{"infinitive":"concluir","level":"B2","meaning_en":"to conclude / to finish","meaning_no":"å konkludere / å avslutte","category":"Spelling-Change (-uir -> add y)","reflexive":false,"conjugations":{"1st sg (yo)":"concluyo","2nd sg (tú)":"concluyes","3rd sg (él/ella/ud.)":"concluye","1st pl (nosotros)":"concluimos","2nd pl (vosotros)":"concluís","3rd pl (ellos/ellas/uds.)":"concluyen"}},{"infinitive":"conferir","level":"B2","meaning_en":"to confer / to grant","meaning_no":"å tildele / å gi","category":"Stem-Changing (e -> ie)","reflexive":false,"conjugations":{"1st sg (yo)":"confiero","2nd sg (tú)":"confieres","3rd sg (él/ella/ud.)":"confiere","1st pl (nosotros)":"conferimos","2nd pl (vosotros)":"conferís","3rd pl (ellos/ellas/uds.)":"confieren"}},{"infinitive":"contradecir","level":"B2","meaning_en":"to contradict","meaning_no":"å motsi","category":"Hybrid (Irregular Yo + e -> i)","reflexive":false,"conjugations":{"1st sg (yo)":"contradigo","2nd sg (tú)":"contradices","3rd sg (él/ella/ud.)":"contradice","1st pl (nosotros)":"contradecimos","2nd pl (vosotros)":"contradecís","3rd pl (ellos/ellas/uds.)":"contradicen"}},{"infinitive":"converger","level":"B2","meaning_en":"to converge","meaning_no":"å konvergere / å møtes","category":"Spelling-Change (-ger -> -jo)","reflexive":false,"conjugations":{"1st sg (yo)":"converjo","2nd sg (tú)":"converges","3rd sg (él/ella/ud.)":"converge","1st pl (nosotros)":"convergemos","2nd pl (vosotros)":"convergéis","3rd pl (ellos/ellas/uds.)":"convergen"}},{"infinitive":"deshacer","level":"B2","meaning_en":"to undo / to unpack","meaning_no":"å gjøre om / å pakke ut","category":"Irregular Yo (-go)","reflexive":false,"conjugations":{"1st sg (yo)":"deshago","2nd sg (tú)":"deshaces","3rd sg (él/ella/ud.)":"deshace","1st pl (nosotros)":"deshacemos","2nd pl (vosotros)":"deshacéis","3rd pl (ellos/ellas/uds.)":"deshacen"}},{"infinitive":"disolver","level":"B2","meaning_en":"to dissolve","meaning_no":"å oppløse","category":"Stem-Changing (o -> ue)","reflexive":false,"conjugations":{"1st sg (yo)":"disuelvo","2nd sg (tú)":"disuelves","3rd sg (él/ella/ud.)":"disuelve","1st pl (nosotros)":"disolvemos","2nd pl (vosotros)":"disolvéis","3rd pl (ellos/ellas/uds.)":"disuelven"}},{"infinitive":"distraer","level":"B2","meaning_en":"to distract","meaning_no":"å distrahere","category":"Irregular Yo (-igo)","reflexive":false,"conjugations":{"1st sg (yo)":"distraigo","2nd sg (tú)":"distraes","3rd sg (él/ella/ud.)":"distrae","1st pl (nosotros)":"distraemos","2nd pl (vosotros)":"distraéis","3rd pl (ellos/ellas/uds.)":"distraen"}},{"infinitive":"emerger","level":"B2","meaning_en":"to emerge","meaning_no":"å dukke opp / å komme frem","category":"Spelling-Change (-ger -> -jo)","reflexive":false,"conjugations":{"1st sg (yo)":"emerjo","2nd sg (tú)":"emerges","3rd sg (él/ella/ud.)":"emerge","1st pl (nosotros)":"emergemos","2nd pl (vosotros)":"emergéis","3rd pl (ellos/ellas/uds.)":"emergen"}},{"infinitive":"enriquecer","level":"B2","meaning_en":"to enrich","meaning_no":"å berike","category":"Irregular Yo (-zco)","reflexive":false,"conjugations":{"1st sg (yo)":"enriquezco","2nd sg (tú)":"enriqueces","3rd sg (él/ella/ud.)":"enriquece","1st pl (nosotros)":"enriquecemos","2nd pl (vosotros)":"enriquecéis","3rd pl (ellos/ellas/uds.)":"enriquecen"}},{"infinitive":"excluir","level":"B2","meaning_en":"to exclude","meaning_no":"å ekskludere / å utelukke","category":"Spelling-Change (-uir -> add y)","reflexive":false,"conjugations":{"1st sg (yo)":"excluyo","2nd sg (tú)":"excluyes","3rd sg (él/ella/ud.)":"excluye","1st pl (nosotros)":"excluimos","2nd pl (vosotros)":"excluís","3rd pl (ellos/ellas/uds.)":"excluyen"}},{"infinitive":"fingir","level":"B2","meaning_en":"to pretend / to fake","meaning_no":"å late som","category":"Spelling-Change (-gir -> -jo)","reflexive":false,"conjugations":{"1st sg (yo)":"finjo","2nd sg (tú)":"finges","3rd sg (él/ella/ud.)":"finge","1st pl (nosotros)":"fingimos","2nd pl (vosotros)":"fingís","3rd pl (ellos/ellas/uds.)":"fingen"}},{"infinitive":"fluir","level":"B2","meaning_en":"to flow","meaning_no":"å flyte / å strømme","category":"Spelling-Change (-uir -> add y)","reflexive":false,"conjugations":{"1st sg (yo)":"fluyo","2nd sg (tú)":"fluyes","3rd sg (él/ella/ud.)":"fluye","1st pl (nosotros)":"fluimos","2nd pl (vosotros)":"fluís","3rd pl (ellos/ellas/uds.)":"fluyen"}},{"infinitive":"imponer","level":"B2","meaning_en":"to impose / to enforce","meaning_no":"å pålegge / å innføre","category":"Irregular Yo (-go)","reflexive":false,"conjugations":{"1st sg (yo)":"impongo","2nd sg (tú)":"impones","3rd sg (él/ella/ud.)":"impone","1st pl (nosotros)":"imponemos","2nd pl (vosotros)":"imponéis","3rd pl (ellos/ellas/uds.)":"imponen"}},{"infinitive":"intervenir","level":"B2","meaning_en":"to intervene","meaning_no":"å gripe inn","category":"Hybrid (Irregular Yo + e -> ie)","reflexive":false,"conjugations":{"1st sg (yo)":"intervengo","2nd sg (tú)":"intervienes","3rd sg (él/ella/ud.)":"interviene","1st pl (nosotros)":"intervenimos","2nd pl (vosotros)":"intervenís","3rd pl (ellos/ellas/uds.)":"intervienen"}},{"infinitive":"perseguir","level":"B2","meaning_en":"to pursue / to chase","meaning_no":"å forfølge","category":"Stem-Changing (e -> i) + Spelling-Change","reflexive":false,"conjugations":{"1st sg (yo)":"persigo","2nd sg (tú)":"persigues","3rd sg (él/ella/ud.)":"persigue","1st pl (nosotros)":"perseguimos","2nd pl (vosotros)":"perseguís","3rd pl (ellos/ellas/uds.)":"persiguen"}},{"infinitive":"prever","level":"B2","meaning_en":"to foresee / to anticipate","meaning_no":"å forutse","category":"Irregular Yo (veo)","reflexive":false,"conjugations":{"1st sg (yo)":"preveo","2nd sg (tú)":"prevés","3rd sg (él/ella/ud.)":"prevé","1st pl (nosotros)":"prevemos","2nd pl (vosotros)":"prevéis","3rd pl (ellos/ellas/uds.)":"prevén"}},{"infinitive":"promover","level":"B2","meaning_en":"to promote / to foster","meaning_no":"å fremme","category":"Stem-Changing (o -> ue)","reflexive":false,"conjugations":{"1st sg (yo)":"promuevo","2nd sg (tú)":"promueves","3rd sg (él/ella/ud.)":"promueve","1st pl (nosotros)":"promovemos","2nd pl (vosotros)":"promovéis","3rd pl (ellos/ellas/uds.)":"promueven"}},{"infinitive":"restringir","level":"B2","meaning_en":"to restrict","meaning_no":"å begrense","category":"Spelling-Change (-gir -> -jo)","reflexive":false,"conjugations":{"1st sg (yo)":"restrinjo","2nd sg (tú)":"restringes","3rd sg (él/ella/ud.)":"restringe","1st pl (nosotros)":"restringimos","2nd pl (vosotros)":"restringís","3rd pl (ellos/ellas/uds.)":"restringen"}},{"infinitive":"sostener","level":"B2","meaning_en":"to sustain / to hold up","meaning_no":"å opprettholde / å støtte","category":"Hybrid (Irregular Yo + e -> ie)","reflexive":false,"conjugations":{"1st sg (yo)":"sostengo","2nd sg (tú)":"sostienes","3rd sg (él/ella/ud.)":"sostiene","1st pl (nosotros)":"sostenemos","2nd pl (vosotros)":"sostenéis","3rd pl (ellos/ellas/uds.)":"sostienen"}},{"infinitive":"hablar","level":"A1","meaning_en":"to speak / to talk","meaning_no":"å snakke / å prate","category":"Regular (-ar)","reflexive":false,"conjugations":{"1st sg (yo)":"hablo","2nd sg (tú)":"hablas","3rd sg (él/ella/ud.)":"habla","1st pl (nosotros)":"hablamos","2nd pl (vosotros)":"habláis","3rd pl (ellos/ellas/uds.)":"hablan"}},{"infinitive":"trabajar","level":"A1","meaning_en":"to work","meaning_no":"å jobbe / å arbeide","category":"Regular (-ar)","reflexive":false,"conjugations":{"1st sg (yo)":"trabajo","2nd sg (tú)":"trabajas","3rd sg (él/ella/ud.)":"trabaja","1st pl (nosotros)":"trabajamos","2nd pl (vosotros)":"trabajáis","3rd pl (ellos/ellas/uds.)":"trabajan"}},{"infinitive":"estudiar","level":"A1","meaning_en":"to study","meaning_no":"å studere","category":"Regular (-ar)","reflexive":false,"conjugations":{"1st sg (yo)":"estudio","2nd sg (tú)":"estudias","3rd sg (él/ella/ud.)":"estudia","1st pl (nosotros)":"estudiamos","2nd pl (vosotros)":"estudiáis","3rd pl (ellos/ellas/uds.)":"estudian"}},{"infinitive":"desayunar","level":"A1","meaning_en":"to have breakfast","meaning_no":"å spise frokost","category":"Regular (-ar)","reflexive":false,"conjugations":{"1st sg (yo)":"desayuno","2nd sg (tú)":"desayunas","3rd sg (él/ella/ud.)":"desayuna","1st pl (nosotros)":"desayunamos","2nd pl (vosotros)":"desayunáis","3rd pl (ellos/ellas/uds.)":"desayunan"}},{"infinitive":"tomar","level":"A1","meaning_en":"to take / to drink","meaning_no":"å ta / å drikke","category":"Regular (-ar)","reflexive":false,"conjugations":{"1st sg (yo)":"tomo","2nd sg (tú)":"tomas","3rd sg (él/ella/ud.)":"toma","1st pl (nosotros)":"tomamos","2nd pl (vosotros)":"tomáis","3rd pl (ellos/ellas/uds.)":"toman"}},{"infinitive":"comprar","level":"A1","meaning_en":"to buy","meaning_no":"å kjøpe","category":"Regular (-ar)","reflexive":false,"conjugations":{"1st sg (yo)":"compro","2nd sg (tú)":"compras","3rd sg (él/ella/ud.)":"compra","1st pl (nosotros)":"compramos","2nd pl (vosotros)":"compráis","3rd pl (ellos/ellas/uds.)":"compran"}},{"infinitive":"comer","level":"A1","meaning_en":"to eat","meaning_no":"å spise","category":"Regular (-er)","reflexive":false,"conjugations":{"1st sg (yo)":"como","2nd sg (tú)":"comes","3rd sg (él/ella/ud.)":"come","1st pl (nosotros)":"comemos","2nd pl (vosotros)":"coméis","3rd pl (ellos/ellas/uds.)":"comen"}},{"infinitive":"beber","level":"A1","meaning_en":"to drink","meaning_no":"å drikke","category":"Regular (-er)","reflexive":false,"conjugations":{"1st sg (yo)":"bebo","2nd sg (tú)":"bebes","3rd sg (él/ella/ud.)":"bebe","1st pl (nosotros)":"bebemos","2nd pl (vosotros)":"bebéis","3rd pl (ellos/ellas/uds.)":"beben"}},{"infinitive":"leer","level":"A1","meaning_en":"to read","meaning_no":"å lese","category":"Regular (-er)","reflexive":false,"conjugations":{"1st sg (yo)":"leo","2nd sg (tú)":"lees","3rd sg (él/ella/ud.)":"lee","1st pl (nosotros)":"leemos","2nd pl (vosotros)":"leéis","3rd pl (ellos/ellas/uds.)":"leen"}},{"infinitive":"aprender","level":"A1","meaning_en":"to learn","meaning_no":"å lære","category":"Regular (-er)","reflexive":false,"conjugations":{"1st sg (yo)":"aprendo","2nd sg (tú)":"aprendes","3rd sg (él/ella/ud.)":"aprende","1st pl (nosotros)":"aprendemos","2nd pl (vosotros)":"aprendéis","3rd pl (ellos/ellas/uds.)":"aprenden"}},{"infinitive":"vivir","level":"A1","meaning_en":"to live","meaning_no":"å bo / å leve","category":"Regular (-ir)","reflexive":false,"conjugations":{"1st sg (yo)":"vivo","2nd sg (tú)":"vives","3rd sg (él/ella/ud.)":"vive","1st pl (nosotros)":"vivimos","2nd pl (vosotros)":"vivís","3rd pl (ellos/ellas/uds.)":"viven"}},{"infinitive":"escribir","level":"A1","meaning_en":"to write","meaning_no":"å skrive","category":"Regular (-ir)","reflexive":false,"conjugations":{"1st sg (yo)":"escribo","2nd sg (tú)":"escribes","3rd sg (él/ella/ud.)":"escribe","1st pl (nosotros)":"escribimos","2nd pl (vosotros)":"escribís","3rd pl (ellos/ellas/uds.)":"escriben"}},{"infinitive":"abrir","level":"A1","meaning_en":"to open","meaning_no":"å åpne","category":"Regular (-ir)","reflexive":false,"conjugations":{"1st sg (yo)":"abro","2nd sg (tú)":"abres","3rd sg (él/ella/ud.)":"abre","1st pl (nosotros)":"abrimos","2nd pl (vosotros)":"abrís","3rd pl (ellos/ellas/uds.)":"abren"}},{"infinitive":"compartir","level":"A2","meaning_en":"to share","meaning_no":"å dele","category":"Regular (-ir)","reflexive":false,"conjugations":{"1st sg (yo)":"comparto","2nd sg (tú)":"compartes","3rd sg (él/ella/ud.)":"comparte","1st pl (nosotros)":"compartimos","2nd pl (vosotros)":"compartís","3rd pl (ellos/ellas/uds.)":"comparten"}},{"infinitive":"deber","level":"A2","meaning_en":"must / ought to / to owe","meaning_no":"å burde / å skylde","category":"Regular (-er)","reflexive":false,"conjugations":{"1st sg (yo)":"debo","2nd sg (tú)":"debes","3rd sg (él/ella/ud.)":"debe","1st pl (nosotros)":"debemos","2nd pl (vosotros)":"debéis","3rd pl (ellos/ellas/uds.)":"deben"}},{"infinitive":"vencer","level":"B1","meaning_en":"to defeat / to overcome / to expire","meaning_no":"å beseire / å overvinne / å utløpe","category":"Spelling-Change (-cer -> -zo)","reflexive":false,"conjugations":{"1st sg (yo)":"venzo","2nd sg (tú)":"vences","3rd sg (él/ella/ud.)":"vence","1st pl (nosotros)":"vencemos","2nd pl (vosotros)":"vencéis","3rd pl (ellos/ellas/uds.)":"vencen"}},{"infinitive":"distinguir","level":"B1","meaning_en":"to distinguish","meaning_no":"å skjelne / å skille mellom","category":"Spelling-Change (-guir -> -go)","reflexive":false,"conjugations":{"1st sg (yo)":"distingo","2nd sg (tú)":"distingues","3rd sg (él/ella/ud.)":"distingue","1st pl (nosotros)":"distinguimos","2nd pl (vosotros)":"distinguís","3rd pl (ellos/ellas/uds.)":"distinguen"}},{"infinitive":"enviar","level":"A2","meaning_en":"to send","meaning_no":"å sende","category":"Spelling-Change (accent í/ú)","reflexive":false,"conjugations":{"1st sg (yo)":"envío","2nd sg (tú)":"envías","3rd sg (él/ella/ud.)":"envía","1st pl (nosotros)":"enviamos","2nd pl (vosotros)":"enviáis","3rd pl (ellos/ellas/uds.)":"envían"}},{"infinitive":"continuar","level":"B1","meaning_en":"to continue","meaning_no":"å fortsette","category":"Spelling-Change (accent í/ú)","reflexive":false,"conjugations":{"1st sg (yo)":"continúo","2nd sg (tú)":"continúas","3rd sg (él/ella/ud.)":"continúa","1st pl (nosotros)":"continuamos","2nd pl (vosotros)":"continuáis","3rd pl (ellos/ellas/uds.)":"continúan"}},{"infinitive":"llamarse","level":"A1","meaning_en":"to be called / named","meaning_no":"å hete","category":"Regular (-ar)","reflexive":true,"conjugations":{"1st sg (yo)":"me llamo","2nd sg (tú)":"te llamas","3rd sg (él/ella/ud.)":"se llama","1st pl (nosotros)":"nos llamamos","2nd pl (vosotros)":"os llamáis","3rd pl (ellos/ellas/uds.)":"se llaman"}},{"infinitive":"levantarse","level":"A1","meaning_en":"to get up","meaning_no":"å stå opp","category":"Regular (-ar)","reflexive":true,"conjugations":{"1st sg (yo)":"me levanto","2nd sg (tú)":"te levantas","3rd sg (él/ella/ud.)":"se levanta","1st pl (nosotros)":"nos levantamos","2nd pl (vosotros)":"os levantáis","3rd pl (ellos/ellas/uds.)":"se levantan"}},{"infinitive":"ducharse","level":"A1","meaning_en":"to take a shower","meaning_no":"å dusje","category":"Regular (-ar)","reflexive":true,"conjugations":{"1st sg (yo)":"me ducho","2nd sg (tú)":"te duchas","3rd sg (él/ella/ud.)":"se ducha","1st pl (nosotros)":"nos duchamos","2nd pl (vosotros)":"os ducháis","3rd pl (ellos/ellas/uds.)":"se duchan"}},{"infinitive":"lavarse","level":"A1","meaning_en":"to wash oneself","meaning_no":"å vaske seg","category":"Regular (-ar)","reflexive":true,"conjugations":{"1st sg (yo)":"me lavo","2nd sg (tú)":"te lavas","3rd sg (él/ella/ud.)":"se lava","1st pl (nosotros)":"nos lavamos","2nd pl (vosotros)":"os laváis","3rd pl (ellos/ellas/uds.)":"se lavan"}},{"infinitive":"acostarse","level":"A1","meaning_en":"to go to bed","meaning_no":"å legge seg","category":"Stem-Changing (o -> ue)","reflexive":true,"conjugations":{"1st sg (yo)":"me acuesto","2nd sg (tú)":"te acuestas","3rd sg (él/ella/ud.)":"se acuesta","1st pl (nosotros)":"nos acostamos","2nd pl (vosotros)":"os acostáis","3rd pl (ellos/ellas/uds.)":"se acuestan"}},{"infinitive":"despertarse","level":"A1","meaning_en":"to wake up","meaning_no":"å våkne","category":"Stem-Changing (e -> ie)","reflexive":true,"conjugations":{"1st sg (yo)":"me despierto","2nd sg (tú)":"te despiertas","3rd sg (él/ella/ud.)":"se despierta","1st pl (nosotros)":"nos despertamos","2nd pl (vosotros)":"os despertáis","3rd pl (ellos/ellas/uds.)":"se despiertan"}},{"infinitive":"vestirse","level":"A1","meaning_en":"to get dressed","meaning_no":"å kle på seg","category":"Stem-Changing (e -> i)","reflexive":true,"conjugations":{"1st sg (yo)":"me visto","2nd sg (tú)":"te vistes","3rd sg (él/ella/ud.)":"se viste","1st pl (nosotros)":"nos vestimos","2nd pl (vosotros)":"os vestís","3rd pl (ellos/ellas/uds.)":"se visten"}},{"infinitive":"sentarse","level":"A1","meaning_en":"to sit down","meaning_no":"å sette seg","category":"Stem-Changing (e -> ie)","reflexive":true,"conjugations":{"1st sg (yo)":"me siento","2nd sg (tú)":"te sientas","3rd sg (él/ella/ud.)":"se sienta","1st pl (nosotros)":"nos sentamos","2nd pl (vosotros)":"os sentáis","3rd pl (ellos/ellas/uds.)":"se sientan"}},{"infinitive":"quedarse","level":"A1","meaning_en":"to stay / to remain","meaning_no":"å bli igjen / å oppholde seg","category":"Regular (-ar)","reflexive":true,"conjugations":{"1st sg (yo)":"me quedo","2nd sg (tú)":"te quedas","3rd sg (él/ella/ud.)":"se queda","1st pl (nosotros)":"nos quedamos","2nd pl (vosotros)":"os quedáis","3rd pl (ellos/ellas/uds.)":"se quedan"}},{"infinitive":"irse","level":"A1","meaning_en":"to leave / to go away","meaning_no":"å dra sin vei / å gå","category":"Completely Irregular","reflexive":true,"conjugations":{"1st sg (yo)":"me voy","2nd sg (tú)":"te vas","3rd sg (él/ella/ud.)":"se va","1st pl (nosotros)":"nos vamos","2nd pl (vosotros)":"os vais","3rd pl (ellos/ellas/uds.)":"se van"}},{"infinitive":"ponerse","level":"A1","meaning_en":"to put on (clothes) / to become","meaning_no":"å ta på seg / å bli","category":"Irregular Yo (-go)","reflexive":true,"conjugations":{"1st sg (yo)":"me pongo","2nd sg (tú)":"te pones","3rd sg (él/ella/ud.)":"se pone","1st pl (nosotros)":"nos ponemos","2nd pl (vosotros)":"os ponéis","3rd pl (ellos/ellas/uds.)":"se ponen"}},{"infinitive":"sentirse","level":"A2","meaning_en":"to feel","meaning_no":"å føle seg","category":"Stem-Changing (e -> ie)","reflexive":true,"conjugations":{"1st sg (yo)":"me siento","2nd sg (tú)":"te sientes","3rd sg (él/ella/ud.)":"se siente","1st pl (nosotros)":"nos sentimos","2nd pl (vosotros)":"os sentís","3rd pl (ellos/ellas/uds.)":"se sienten"}},{"infinitive":"divertirse","level":"A2","meaning_en":"to have fun / to enjoy oneself","meaning_no":"å ha det gøy / å more seg","category":"Stem-Changing (e -> ie)","reflexive":true,"conjugations":{"1st sg (yo)":"me divierto","2nd sg (tú)":"te diviertes","3rd sg (él/ella/ud.)":"se divierte","1st pl (nosotros)":"nos divertimos","2nd pl (vosotros)":"os divertís","3rd pl (ellos/ellas/uds.)":"se divierten"}},{"infinitive":"dormirse","level":"A2","meaning_en":"to fall asleep","meaning_no":"å sovne","category":"Stem-Changing (o -> ue)","reflexive":true,"conjugations":{"1st sg (yo)":"me duermo","2nd sg (tú)":"te duermes","3rd sg (él/ella/ud.)":"se duerme","1st pl (nosotros)":"nos dormimos","2nd pl (vosotros)":"os dormís","3rd pl (ellos/ellas/uds.)":"se duermen"}},{"infinitive":"acordarse","level":"A2","meaning_en":"to remember (acordarse de)","meaning_no":"å huske (acordarse de)","category":"Stem-Changing (o -> ue)","reflexive":true,"conjugations":{"1st sg (yo)":"me acuerdo","2nd sg (tú)":"te acuerdas","3rd sg (él/ella/ud.)":"se acuerda","1st pl (nosotros)":"nos acordamos","2nd pl (vosotros)":"os acordáis","3rd pl (ellos/ellas/uds.)":"se acuerdan"}},{"infinitive":"caerse","level":"A2","meaning_en":"to fall down","meaning_no":"å falle / å dette","category":"Irregular Yo (-igo)","reflexive":true,"conjugations":{"1st sg (yo)":"me caigo","2nd sg (tú)":"te caes","3rd sg (él/ella/ud.)":"se cae","1st pl (nosotros)":"nos caemos","2nd pl (vosotros)":"os caéis","3rd pl (ellos/ellas/uds.)":"se caen"}},{"infinitive":"reírse","level":"A2","meaning_en":"to laugh","meaning_no":"å le","category":"Stem-Changing (e -> i) + Accent rules","reflexive":true,"conjugations":{"1st sg (yo)":"me río","2nd sg (tú)":"te ríes","3rd sg (él/ella/ud.)":"se ríe","1st pl (nosotros)":"nos reímos","2nd pl (vosotros)":"os reís","3rd pl (ellos/ellas/uds.)":"se ríen"}},{"infinitive":"quejarse","level":"B1","meaning_en":"to complain (quejarse de)","meaning_no":"å klage (quejarse de)","category":"Regular (-ar)","reflexive":true,"conjugations":{"1st sg (yo)":"me quejo","2nd sg (tú)":"te quejas","3rd sg (él/ella/ud.)":"se queja","1st pl (nosotros)":"nos quejamos","2nd pl (vosotros)":"os quejáis","3rd pl (ellos/ellas/uds.)":"se quejan"}},{"infinitive":"arrepentirse","level":"B1","meaning_en":"to regret / to repent (arrepentirse de)","meaning_no":"å angre (arrepentirse de)","category":"Stem-Changing (e -> ie)","reflexive":true,"conjugations":{"1st sg (yo)":"me arrepiento","2nd sg (tú)":"te arrepientes","3rd sg (él/ella/ud.)":"se arrepiente","1st pl (nosotros)":"nos arrepentimos","2nd pl (vosotros)":"os arrepentís","3rd pl (ellos/ellas/uds.)":"se arrepienten"}},{"infinitive":"atreverse","level":"B1","meaning_en":"to dare (atreverse a)","meaning_no":"å våge / å tørre (atreverse a)","category":"Regular (-er)","reflexive":true,"conjugations":{"1st sg (yo)":"me atrevo","2nd sg (tú)":"te atreves","3rd sg (él/ella/ud.)":"se atreve","1st pl (nosotros)":"nos atrevemos","2nd pl (vosotros)":"os atrevéis","3rd pl (ellos/ellas/uds.)":"se atreven"}},{"infinitive":"abstenerse","level":"B2","meaning_en":"to abstain / to refrain (abstenerse de)","meaning_no":"å avstå fra (abstenerse de)","category":"Hybrid (Irregular Yo + e -> ie)","reflexive":true,"conjugations":{"1st sg (yo)":"me abstengo","2nd sg (tú)":"te abstienes","3rd sg (él/ella/ud.)":"se abstiene","1st pl (nosotros)":"nos abstenemos","2nd pl (vosotros)":"os abstenéis","3rd pl (ellos/ellas/uds.)":"se abstienen"}},{"infinitive":"deshacerse","level":"B2","meaning_en":"to get rid of (deshacerse de)","meaning_no":"å kvitte seg med (deshacerse de)","category":"Irregular Yo (-go)","reflexive":true,"conjugations":{"1st sg (yo)":"me deshago","2nd sg (tú)":"te deshaces","3rd sg (él/ella/ud.)":"se deshace","1st pl (nosotros)":"nos deshacemos","2nd pl (vosotros)":"os deshacéis","3rd pl (ellos/ellas/uds.)":"se deshacen"}},{"infinitive":"bailar","level":"A1","meaning_en":"to dance","meaning_no":"å danse","category":"Regular (-ar)","reflexive":false,"conjugations":{"1st sg (yo)":"bailo","2nd sg (tú)":"bailas","3rd sg (él/ella/ud.)":"baila","1st pl (nosotros)":"bailamos","2nd pl (vosotros)":"bailáis","3rd pl (ellos/ellas/uds.)":"bailan"}},{"infinitive":"cantar","level":"A1","meaning_en":"to sing","meaning_no":"å synge","category":"Regular (-ar)","reflexive":false,"conjugations":{"1st sg (yo)":"canto","2nd sg (tú)":"cantas","3rd sg (él/ella/ud.)":"canta","1st pl (nosotros)":"cantamos","2nd pl (vosotros)":"cantáis","3rd pl (ellos/ellas/uds.)":"cantan"}},{"infinitive":"escuchar","level":"A1","meaning_en":"to listen","meaning_no":"å lytte","category":"Regular (-ar)","reflexive":false,"conjugations":{"1st sg (yo)":"escucho","2nd sg (tú)":"escuchas","3rd sg (él/ella/ud.)":"escucha","1st pl (nosotros)":"escuchamos","2nd pl (vosotros)":"escucháis","3rd pl (ellos/ellas/uds.)":"escuchan"}},{"infinitive":"preguntar","level":"A1","meaning_en":"to ask (a question)","meaning_no":"å spørre","category":"Regular (-ar)","reflexive":false,"conjugations":{"1st sg (yo)":"pregunto","2nd sg (tú)":"preguntas","3rd sg (él/ella/ud.)":"pregunta","1st pl (nosotros)":"preguntamos","2nd pl (vosotros)":"preguntáis","3rd pl (ellos/ellas/uds.)":"preguntan"}},{"infinitive":"visitar","level":"A1","meaning_en":"to visit","meaning_no":"å besøke","category":"Regular (-ar)","reflexive":false,"conjugations":{"1st sg (yo)":"visito","2nd sg (tú)":"visitas","3rd sg (él/ella/ud.)":"visita","1st pl (nosotros)":"visitamos","2nd pl (vosotros)":"visitáis","3rd pl (ellos/ellas/uds.)":"visitan"}},{"infinitive":"ayudar","level":"A2","meaning_en":"to help","meaning_no":"å hjelpe","category":"Regular (-ar)","reflexive":false,"conjugations":{"1st sg (yo)":"ayudo","2nd sg (tú)":"ayudas","3rd sg (él/ella/ud.)":"ayuda","1st pl (nosotros)":"ayudamos","2nd pl (vosotros)":"ayudáis","3rd pl (ellos/ellas/uds.)":"ayudan"}},{"infinitive":"preparar","level":"A2","meaning_en":"to prepare","meaning_no":"å forberede / å lage","category":"Regular (-ar)","reflexive":false,"conjugations":{"1st sg (yo)":"preparo","2nd sg (tú)":"preparas","3rd sg (él/ella/ud.)":"prepara","1st pl (nosotros)":"preparamos","2nd pl (vosotros)":"preparáis","3rd pl (ellos/ellas/uds.)":"preparan"}},{"infinitive":"responder","level":"A2","meaning_en":"to answer / to reply","meaning_no":"å svare","category":"Regular (-er)","reflexive":false,"conjugations":{"1st sg (yo)":"respondo","2nd sg (tú)":"respondes","3rd sg (él/ella/ud.)":"responde","1st pl (nosotros)":"respondemos","2nd pl (vosotros)":"respondéis","3rd pl (ellos/ellas/uds.)":"responden"}},{"infinitive":"decidir","level":"A2","meaning_en":"to decide","meaning_no":"å bestemme","category":"Regular (-ir)","reflexive":false,"conjugations":{"1st sg (yo)":"decido","2nd sg (tú)":"decides","3rd sg (él/ella/ud.)":"decide","1st pl (nosotros)":"decidimos","2nd pl (vosotros)":"decidís","3rd pl (ellos/ellas/uds.)":"deciden"}},{"infinitive":"cumplir","level":"B1","meaning_en":"to fulfill / to turn (age)","meaning_no":"å oppfylle / å fylle (år)","category":"Regular (-ir)","reflexive":false,"conjugations":{"1st sg (yo)":"cumplo","2nd sg (tú)":"cumples","3rd sg (él/ella/ud.)":"cumple","1st pl (nosotros)":"cumplimos","2nd pl (vosotros)":"cumplís","3rd pl (ellos/ellas/uds.)":"cumplen"}},{"infinitive":"aprovechar","level":"B1","meaning_en":"to take advantage of / make the most of","meaning_no":"å utnytte / å benytte seg av","category":"Regular (-ar)","reflexive":false,"conjugations":{"1st sg (yo)":"aprovecho","2nd sg (tú)":"aprovechas","3rd sg (él/ella/ud.)":"aprovecha","1st pl (nosotros)":"aprovechamos","2nd pl (vosotros)":"aprovecháis","3rd pl (ellos/ellas/uds.)":"aprovechan"}},{"infinitive":"desarrollar","level":"B2","meaning_en":"to develop","meaning_no":"å utvikle","category":"Regular (-ar)","reflexive":false,"conjugations":{"1st sg (yo)":"desarrollo","2nd sg (tú)":"desarrollas","3rd sg (él/ella/ud.)":"desarrolla","1st pl (nosotros)":"desarrollamos","2nd pl (vosotros)":"desarrolláis","3rd pl (ellos/ellas/uds.)":"desarrollan"}},{"infinitive":"abordar","level":"B2","meaning_en":"to tackle / to address (a topic)","meaning_no":"å ta opp / å behandle","category":"Regular (-ar)","reflexive":false,"conjugations":{"1st sg (yo)":"abordo","2nd sg (tú)":"abordas","3rd sg (él/ella/ud.)":"aborda","1st pl (nosotros)":"abordamos","2nd pl (vosotros)":"abordáis","3rd pl (ellos/ellas/uds.)":"abordan"}}];
+
+    let allVerbs = [];
+    let activeVerbs = [];
+    let weights = {};
+    let lastInfinitive = null;
+    let currentVerb = null;
+    let currentPerson = "";
+    let currentConjugation = "";
+    let awaitingNext = false;
+    let score = 0;
+    let totalQuestions = 0;
+
+    function stripAccents(str) {
+      return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function useCompact() {
+      return document.getElementById("catModeSelect").value === "COMPACT";
+    }
+
+    function getTargetCategory(rawCat) {
+      return useCompact() ? (CATEGORY_MAP[rawCat] || rawCat) : rawCat;
+    }
+
+    function isRegularVerb(v) {
+  return String(v.category || "").toLowerCase().startsWith("regular");
+}
+
+function getVerbType() {
+  const el = document.getElementById("verbTypeSelect");
+  return el ? el.value : "BOTH";
+}
+
+function isConjugationPatternActive() {
+  return getVerbType() !== "REGULAR";
+}
+
+let savedNonRegularMode = null;
+
+function syncModeOptionsForVerbType() {
+  const modeSelect = document.getElementById("modeSelect");
+  if (!modeSelect) return;
+  const isRegularOnly = getVerbType() === "REGULAR";
+
+  for (const opt of modeSelect.options) {
+    if (opt.value === "BOTH" || opt.value === "CAT") {
+      opt.disabled = isRegularOnly;
+    }
+  }
+
+  if (isRegularOnly) {
+    if (modeSelect.value === "BOTH" || modeSelect.value === "CAT") {
+      savedNonRegularMode = modeSelect.value;
+      modeSelect.value = "CONJ";
+    }
+  } else if (savedNonRegularMode && modeSelect.value === "CONJ") {
+    modeSelect.value = savedNonRegularMode;
+    savedNonRegularMode = null;
+  }
+}
+
+function getMode() {
+      return document.getElementById("modeSelect").value;
+    }
+
+    function weightedPick(pool) {
+      if (pool.length === 1) return pool[0];
+      const candidates = lastInfinitive ? pool.filter(v => v.infinitive !== lastInfinitive) : pool;
+      const list = candidates.length ? candidates : pool;
+      const totalWeight = list.reduce((sum, v) => sum + (weights[v.infinitive] || 1), 0);
+      let r = Math.random() * totalWeight;
+      for (const v of list) {
+        r -= (weights[v.infinitive] || 1);
+        if (r <= 0) return v;
+      }
+      return list[list.length - 1];
+    }
+
+    function updateRuleBoxText() {
+      const ruleBox = document.getElementById("ruleBox");
+      const cat = document.getElementById("catSelect").value;
+      if (!cat) {
+        ruleBox.textContent = "";
+        return;
+      }
+      const desc = CATEGORY_DESCRIPTIONS[cat] || "No description available.";
+      ruleBox.textContent = `${cat}: ${desc}`;
+    }
+
+    function rebuildCategories() {
+      const catSelect = document.getElementById("catSelect");
+      const ruleBox = document.getElementById("ruleBox");
+      ruleBox.classList.remove("visible");
+      ruleBox.textContent = "";
+      catSelect.innerHTML = "";
+
+      const baseCats = typeof CATEGORY_MAP === "object" && CATEGORY_MAP !== null
+        ? Object.keys(CATEGORY_MAP)
+        : [];
+      const allSourceCats = [...baseCats, ...allVerbs.map(v => v.category)];
+      let cats = [...new Set(allSourceCats.map(c => getTargetCategory(c)))].filter(Boolean);
+      if (getVerbType() === "IRREGULAR") {
+        cats = cats.filter(c => !String(c).toLowerCase().startsWith("regular"));
+      }
+      cats.sort();
+
+      cats.forEach((cat) => {
+        const opt = document.createElement("option");
+        opt.value = cat;
+        opt.textContent = cat;
+        catSelect.appendChild(opt);
+      });
+    }
+
+    function renderConjugationTable(highlightPerson, reveal) {
+      const table = document.getElementById("conjTable");
+      table.innerHTML = "";
+      if (!currentVerb) return;
+
+      for (const [person, form] of Object.entries(currentVerb.conjugations)) {
+        const pEl = document.createElement("div");
+        const fEl = document.createElement("div");
+        pEl.textContent = person;
+
+        if (!reveal) {
+          fEl.textContent = "• • •";
+          fEl.className = "conj-placeholder";
+        } else if (person === highlightPerson) {
+          fEl.textContent = `${form}  <--`;
+          pEl.className = "conj-highlight";
+          fEl.className = "conj-highlight";
+        } else {
+          fEl.textContent = form;
+        }
+
+        table.appendChild(pEl);
+        table.appendChild(fEl);
+      }
+    }
+
+    function updateScore() {
+      const pct = totalQuestions ? Math.round((score / totalQuestions) * 100) : 0;
+      document.getElementById("scoreLine").textContent = `Score: ${score}/${totalQuestions} (${pct}%)`;
+    }
+
+    function nextQuestion() {
+      if (!activeVerbs.length) {
+        currentVerb = null;
+        document.getElementById("verbWord").textContent = "NO MATCHING VERBS";
+        document.getElementById("meaningEn").textContent = "Try changing Level, Reflexive, or Verb Type.";
+        document.getElementById("meaningNo").textContent = "";
+        document.getElementById("personPrompt").textContent = "No verb matches current filters.";
+        return;
+      }
+      const mode = getMode();
+      currentVerb = weightedPick(activeVerbs);
+      lastInfinitive = currentVerb.infinitive;
+
+      const entries = Object.entries(currentVerb.conjugations);
+      [currentPerson, currentConjugation] = entries[Math.floor(Math.random() * entries.length)];
+
+      document.getElementById("verbWord").textContent = currentVerb.infinitive.toUpperCase();
+      const badge = document.getElementById("levelBadge");
+      const lvl = (currentVerb.level || "A1").toUpperCase();
+      badge.textContent = `[${lvl}]`;
+      badge.className = `badge ${lvl}`;
+
+      const reviewTag = document.getElementById("reviewTag");
+      reviewTag.classList.toggle("hidden", (weights[currentVerb.infinitive] || 1) <= 1);
+
+      document.getElementById("meaningEn").textContent = currentVerb.meaning_en || currentVerb.meaning || "";
+      document.getElementById("meaningNo").textContent = currentVerb.meaning_no || "";
+
+      const fb1 = document.getElementById("fbLine1");
+      const fb2 = document.getElementById("fbLine2");
+      const submitBtn = document.getElementById("submitBtn");
+      const catSelect = document.getElementById("catSelect");
+
+      if (mode === "SHOW") {
+        const rawCat = currentVerb.category;
+        const targetCat = getTargetCategory(rawCat);
+
+        catSelect.value = targetCat;
+        catSelect.disabled = true;
+        if (document.getElementById("ruleBox").classList.contains("visible")) {
+          updateRuleBoxText();
+        }
+
+        document.getElementById("personPrompt").textContent =
+          `Target prompt (${currentPerson}): ${currentConjugation}`;
+        document.getElementById("conjInput").classList.add("hidden");
+        renderConjugationTable(currentPerson, true);
+
+        fb1.className = "fb-ok";
+        fb1.textContent = useCompact()
+          ? `• Pattern: ${targetCat} (Specific pattern: ${rawCat})`
+          : `• Pattern: ${targetCat}`;
+        fb2.className = "fb-ok";
+        fb2.textContent = `• Conjugation (${currentPerson}): ${currentConjugation}`;
+
+        awaitingNext = true;
+        submitBtn.textContent = "Next Verb";
+        return;
+      }
+
+      awaitingNext = false;
+      const patternAllowed = isConjugationPatternActive();
+      const trainCat = patternAllowed && (mode === "BOTH" || mode === "CAT");
+      const trainConj = mode === "BOTH" || mode === "CONJ";
+
+      catSelect.disabled = !trainCat;
+      if (catSelect.options.length > 0) {
+        catSelect.selectedIndex = 0;
+      }
+      if (document.getElementById("ruleBox").classList.contains("visible")) {
+        updateRuleBoxText();
+      }
+
+      const conjInput = document.getElementById("conjInput");
+      conjInput.classList.remove("hidden");
+      conjInput.disabled = false;
+      conjInput.value = "";
+      if (trainConj) {
+        const prefix = trainCat ? "2) " : "1) ";
+        document.getElementById("personPrompt").textContent =
+          `${prefix}Conjugate '${currentVerb.infinitive}' for: ${currentPerson}`;
+        conjInput.focus({ preventScroll: true });
+      }
+
+      renderConjugationTable(null, false);
+      fb1.className = "fb-neutral";
+      fb1.textContent = "• Answer the prompt(s) above and tap Check Answer.";
+      fb2.className = "fb-neutral";
+      fb2.innerHTML = "&nbsp;";
+      submitBtn.textContent = "Check Answer";
+    }
+
+    function applyFiltersAndReset() {
+      syncModeOptionsForVerbType();
+      const lvlChoice = document.getElementById("levelSelect").value;
+      const refChoice = document.getElementById("reflexiveSelect").value;
+      let filtered = [...allVerbs];
+      if (lvlChoice === "A") {
+        filtered = filtered.filter(v => ["A1", "A2"].includes((v.level || "").toUpperCase()));
+      } else if (lvlChoice === "B") {
+        filtered = filtered.filter(v => ["B1", "B2"].includes((v.level || "").toUpperCase()));
+      } else if (lvlChoice === "AB1") {
+        filtered = filtered.filter(v => ["A1", "A2", "B1"].includes((v.level || "").toUpperCase()));
+      } else if (lvlChoice !== "ALL") {
+        filtered = filtered.filter(v => (v.level || "").toUpperCase() === lvlChoice);
+      }
+      if (refChoice === "REFLEXIVE") {
+        filtered = filtered.filter(v => Boolean(v.reflexive) === true);
+      } else if (refChoice === "NON_REFLEXIVE") {
+        filtered = filtered.filter(v => Boolean(v.reflexive) === false);
+      }
+      const verbTypeChoice = getVerbType();
+      if (verbTypeChoice === "REGULAR") {
+        filtered = filtered.filter(v => isRegularVerb(v));
+      } else if (verbTypeChoice === "IRREGULAR") {
+        filtered = filtered.filter(v => !isRegularVerb(v));
+      }
+      activeVerbs = filtered;
+
+      weights = {};
+      activeVerbs.forEach(v => { weights[v.infinitive] = 1; });
+      lastInfinitive = null;
+// Score preserved across setting changes; use Reset Score button to clear.
+
+      const mode = getMode();
+      const patternAllowed = isConjugationPatternActive();
+      const showCat = patternAllowed && (mode === "BOTH" || mode === "CAT" || mode === "SHOW");
+      const showConj = mode === "BOTH" || mode === "CONJ" || mode === "SHOW";
+
+      document.getElementById("catModeSelect").disabled = !showCat;
+      document.getElementById("catSelect").disabled = !showCat;
+      document.getElementById("catCard").classList.toggle("hidden", !showCat);
+      document.getElementById("conjCard").classList.toggle("hidden", !showConj);
+      document.getElementById("conjBoxTitle").textContent =
+        showCat ? "2) Present-Tense Conjugation" : "1) Present-Tense Conjugation";
+
+      if (showCat) rebuildCategories();
+      updateScore();
+      nextQuestion();
+    }
+
+    function handleSubmitOrNext() {
+      const mode = getMode();
+      if (awaitingNext || mode === "SHOW") {
+        nextQuestion();
+        return;
+      }
+      if (!currentVerb) return;
+
+      const trainCat = mode === "BOTH" || mode === "CAT";
+      const trainConj = mode === "BOTH" || mode === "CONJ";
+      const rawCat = currentVerb.category;
+      const correctCat = getTargetCategory(rawCat);
+      let missedRound = false;
+
+      const fb1 = document.getElementById("fbLine1");
+      const fb2 = document.getElementById("fbLine2");
+
+      let catText = "\u00a0", catClass = "fb-neutral";
+      let conjText = "\u00a0", conjClass = "fb-neutral";
+
+      if (trainCat && isConjugationPatternActive()) {
+        totalQuestions += 1;
+        const catSelect = document.getElementById("catSelect");
+        const chosenCat = catSelect.value || "";
+        catSelect.disabled = true;
+
+        if (chosenCat === correctCat) {
+          score += 1;
+          catClass = "fb-ok";
+          catText = useCompact()
+            ? `✓ Pattern: Correct! (Specific pattern: ${rawCat})`
+            : "✓ Pattern: Correct!";
+        } else {
+          missedRound = true;
+          catClass = "fb-err";
+          catText = useCompact()
+            ? `✗ Pattern: Incorrect — Group: ${correctCat} (Specific: ${rawCat})`
+            : `✗ Pattern: Incorrect — It is: ${correctCat}`;
+        }
+      }
+
+      if (trainConj) {
+        totalQuestions += 1;
+        const conjInput = document.getElementById("conjInput");
+        const guess = conjInput.value.trim().toLowerCase();
+        const target = currentConjugation.toLowerCase();
+        conjInput.disabled = true;
+
+        if (guess === target) {
+          score += 1;
+          conjClass = "fb-ok";
+          conjText = "✓ Conjugation: Correct!";
+        } else if (stripAccents(guess) === stripAccents(target)) {
+          score += 1;
+          conjClass = "fb-warn";
+          conjText = `! Conjugation: Correct! (Reminder: include accent/ñ -> ${currentConjugation})`;
+        } else {
+          missedRound = true;
+          conjClass = "fb-err";
+          conjText = `✗ Conjugation: Incorrect — Correct form is: ${currentConjugation}`;
+        }
+        renderConjugationTable(currentPerson, true);
+      } else {
+        renderConjugationTable(null, true);
+      }
+
+      if (trainCat && trainConj) {
+        fb1.className = catClass;
+        fb1.textContent = catText;
+        fb2.className = conjClass;
+        fb2.textContent = conjText;
+      } else if (trainCat && isConjugationPatternActive()) {
+        fb1.className = catClass;
+        fb1.textContent = catText;
+        fb2.className = "fb-neutral";
+        fb2.textContent = "\u00a0";
+      } else {
+        fb1.className = conjClass;
+        fb1.textContent = conjText;
+        fb2.className = "fb-neutral";
+        fb2.textContent = "\u00a0";
+      }
+
+      const inf = currentVerb.infinitive;
+      if (missedRound) {
+        weights[inf] = Math.min((weights[inf] || 1) + 3, 10);
+      } else {
+        weights[inf] = Math.max((weights[inf] || 1) - 1, 1);
+      }
+
+      updateScore();
+      awaitingNext = true;
+      document.getElementById("submitBtn").textContent = "Next Verb";
+    }
+
+    async function initVerbs() {
+      allVerbs = FALLBACK_VERBS;
+      try {
+        const res = await fetch("spanish_verbs.json");
+        if (res.ok) {
+          const fetched = await res.json();
+          if (Array.isArray(fetched) && fetched.length) {
+            allVerbs = fetched;
+          }
+        }
+      } catch {}
+      document.getElementById("dataNote").classList.add("hidden");
+      applyFiltersAndReset();
+    }
+
+    document.getElementById("levelSelect").addEventListener("change", applyFiltersAndReset);
+    document.getElementById("reflexiveSelect").addEventListener("change", applyFiltersAndReset);
+    document.getElementById("verbTypeSelect").addEventListener("change", applyFiltersAndReset);
+    document.getElementById("modeSelect").addEventListener("change", applyFiltersAndReset);
+    document.getElementById("catModeSelect").addEventListener("change", applyFiltersAndReset);
+    function resetScore() {
+      score = 0;
+      totalQuestions = 0;
+      updateScore();
+    }
+
+    document.getElementById("resetBtn").addEventListener("click", applyFiltersAndReset);
+    document.getElementById("resetScoreBtn").addEventListener("click", resetScore);
+    document.getElementById("submitBtn").addEventListener("click", handleSubmitOrNext);
+    document.getElementById("conjInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") handleSubmitOrNext();
+    });
+
+    document.getElementById("catSelect").addEventListener("change", () => {
+      if (document.getElementById("ruleBox").classList.contains("visible")) {
+        updateRuleBoxText();
+      }
+    });
+
+    document.getElementById("catInfoBtn").addEventListener("click", () => {
+      const ruleBox = document.getElementById("ruleBox");
+      const nowVisible = ruleBox.classList.toggle("visible");
+      if (nowVisible) {
+        updateRuleBoxText();
+      }
+    });
+
+    document.getElementById("phonePreviewBtn")?.addEventListener("click", (e) => {
+      const shell = document.getElementById("appShell");
+      const isPhone = shell.classList.toggle("phone-preview");
+      e.target.textContent = isPhone ? "Phone Preview: ON (390px)" : "Phone Preview: 390px";
+    });
+
+    document.getElementById("themeBtn").addEventListener("click", (e) => {
+      const isLight = document.body.classList.toggle("light");
+      e.target.textContent = isLight ? "Theme: Light" : "Theme: Dark";
+    });
+
+    document.getElementById("jsonFileInput")?.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed) && parsed.length) {
+            allVerbs = parsed;
+            document.getElementById("dataNote").classList.add("hidden");
+            applyFiltersAndReset();
+          }
+        } catch {
+          alert("Could not parse JSON file.");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    initVerbs();
+  </script>
+</body>
+</html>
